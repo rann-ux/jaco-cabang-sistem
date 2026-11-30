@@ -15,6 +15,9 @@ use App\Http\Controllers\Api\LaporanHarianController;
 Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     // M1 - Penjualan dan Faktur
+    Route::get('/faktur/{id}', [FakturController::class, 'show'])
+        ->middleware('role:sales_cabang,admin_cabang,manajer_cabang,admin_pusat');
+
     Route::post('/faktur', [FakturController::class, 'store'])
         ->middleware('role:sales_cabang');
 
@@ -34,6 +37,12 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     Route::post('/mutasi-stok', [MutasiStokController::class, 'store'])
         ->middleware('role:gudang_cabang');
+
+    Route::get('/stok', [MutasiStokController::class, 'saldo'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+    Route::get('/stok-antarcabang', [MutasiStokController::class, 'antarcabang'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
 
     // M6 - Master Data Cabang
     Route::get('/cabang', [CabangController::class, 'index'])
@@ -67,12 +76,24 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
     Route::delete('/pelanggan/{id}', [PelangganController::class, 'destroy'])
         ->middleware('role:admin_cabang');
 
-    // M7 - Sinkronisasi Master Data
+    // M6 & M7 - Master Produk, Promo & Sinkronisasi
+    Route::get('/produk', [SinkronisasiMasterDataController::class, 'indexProduk'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+    Route::get('/promo', [SinkronisasiMasterDataController::class, 'indexPromo'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
     Route::post('/sinkronisasi/produk', [SinkronisasiMasterDataController::class, 'syncProduk'])
         ->middleware('role:admin_pusat');
 
     Route::post('/sinkronisasi/promo', [SinkronisasiMasterDataController::class, 'syncPromo'])
         ->middleware('role:admin_pusat');
+
+    Route::post('/sinkronisasi/tarik-produk', [SinkronisasiMasterDataController::class, 'tarikProdukDariPusat'])
+        ->middleware('role:admin_cabang,admin_pusat');
+
+    Route::post('/sinkronisasi/tarik-promo', [SinkronisasiMasterDataController::class, 'tarikPromoDariPusat'])
+        ->middleware('role:admin_cabang,admin_pusat');
 
     // M-04 - Transaksi Kas
     Route::get('/kas', [KasController::class, 'index'])
@@ -96,4 +117,7 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     Route::patch('/laporan-harian/{id}/kirim', [LaporanHarianController::class, 'kirim'])
         ->middleware('role:admin_cabang');
+
+    Route::get('/pengiriman-pusat', [PenerimaanBarangController::class, 'pengirimanPusat'])
+        ->middleware('role:gudang_cabang,admin_cabang,manajer_cabang');
 });
