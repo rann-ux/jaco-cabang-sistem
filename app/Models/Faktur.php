@@ -68,4 +68,9 @@ class Faktur extends Model
     {
         return $this->hasMany(KasTransaksi::class, 'id_faktur', 'id_faktur');
     }
+
+    public function details()
+    {
+        return $this->hasMany(DetailFaktur::class, 'id_faktur', 'id_faktur');
+    }
 }

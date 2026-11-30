@@ -141,4 +141,37 @@ class PenerimaanBarangController extends Controller
             'respons_pusat' => $hasilIntegrasi,
         ], 201);
     }
+
+    // A6: Ambil daftar pengiriman barang dari pusat untuk cabang terkait
+    public function pengirimanPusat(Request $request, IntegrasiPusatService $integrasi)
+    {
+        $karyawan = $request->attributes->get('karyawan');
+        $idCabang = $request->input('id_cabang') ?? $karyawan?->id_cabang;
+
+        if (!$idCabang) {
+            return response()->json([
+                'message' => 'Identitas cabang tidak ditemukan.',
+            ], 422);
+        }
+
+        // Pastikan pengguna cabang tidak mengintip jadwal kiriman cabang lain
+        if ($karyawan && (int) $karyawan->id_cabang !== (int) $idCabang) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke jadwal pengiriman cabang lain.',
+            ], 403);
+        }
+
+        try {
+            $hasil = $integrasi->ambilPengirimanPusat((int) $idCabang);
+
+            return response()->json([
+                'message' => 'Daftar pengiriman barang dari pusat berhasil diambil.',
+                'data' => $hasil['data'] ?? $hasil,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 502);
+        }
+    }
 }
