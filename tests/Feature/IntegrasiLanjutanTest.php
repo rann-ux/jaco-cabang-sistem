@@ -17,7 +17,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
     {
         parent::setUp();
 
-        Schema::create('produks', function (Blueprint $table) {
+        Schema::create('produk', function (Blueprint $table) {
             $table->increments('id_produk');
             $table->string('kode_produk', 30)->unique();
             $table->string('nama_produk', 150);
@@ -26,7 +26,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->integer('masa_garansi')->default(0);
         });
 
-        Schema::create('promos', function (Blueprint $table) {
+        Schema::create('promo', function (Blueprint $table) {
             $table->increments('id_promo');
             $table->string('kode_promo', 30)->unique();
             $table->string('deskripsi', 255);
@@ -37,21 +37,21 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->string('status', 20)->default('aktif');
         });
 
-        Schema::create('cabangs', function (Blueprint $table) {
+        Schema::create('cabang', function (Blueprint $table) {
             $table->increments('id_cabang');
             $table->string('nama_cabang', 100);
             $table->string('jenis', 20);
             $table->text('alamat');
         });
 
-        Schema::create('pelanggans', function (Blueprint $table) {
+        Schema::create('pelanggan', function (Blueprint $table) {
             $table->increments('id_pelanggan');
             $table->string('nama', 100);
             $table->text('alamat');
             $table->string('no_hp', 20);
         });
 
-        Schema::create('karyawans', function (Blueprint $table) {
+        Schema::create('karyawan', function (Blueprint $table) {
             $table->increments('id_karyawan');
             $table->string('keycloak_id', 36)->nullable()->unique();
             $table->unsignedInteger('id_cabang');
@@ -60,7 +60,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->string('status', 20)->default('aktif');
         });
 
-        Schema::create('stoks', function (Blueprint $table) {
+        Schema::create('stok', function (Blueprint $table) {
             $table->increments('id_stok');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_produk');
@@ -70,7 +70,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->unique(['id_cabang', 'id_produk']);
         });
 
-        Schema::create('penerimaan_barangs', function (Blueprint $table) {
+        Schema::create('penerimaan_barang', function (Blueprint $table) {
             $table->increments('id_penerimaan');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_produk');
@@ -81,7 +81,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->unique(['no_dokumen_pusat', 'id_cabang', 'id_produk']);
         });
 
-        Schema::create('mutasi_stoks', function (Blueprint $table) {
+        Schema::create('mutasi_stok', function (Blueprint $table) {
             $table->increments('id_mutasi');
             $table->unsignedInteger('id_stok');
             $table->unsignedInteger('id_karyawan');
@@ -91,7 +91,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->string('referensi_dokumen', 50)->nullable();
         });
 
-        Schema::create('fakturs', function (Blueprint $table) {
+        Schema::create('faktur', function (Blueprint $table) {
             $table->increments('id_faktur');
             $table->string('no_faktur', 30)->unique();
             $table->unsignedInteger('id_cabang');
@@ -105,7 +105,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->index(['id_cabang', 'tanggal']);
         });
 
-        Schema::create('detail_fakturs', function (Blueprint $table) {
+        Schema::create('detail_faktur', function (Blueprint $table) {
             $table->increments('id_detail');
             $table->unsignedInteger('id_faktur');
             $table->unsignedInteger('id_produk');
@@ -114,14 +114,14 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->decimal('subtotal', 15, 2);
         });
 
-        Schema::create('po_pengantarans', function (Blueprint $table) {
+        Schema::create('po_pengantaran', function (Blueprint $table) {
             $table->increments('id_po');
             $table->unsignedInteger('id_faktur')->unique();
             $table->date('tanggal');
             $table->string('status', 20)->default('baru');
         });
 
-        Schema::create('pembayarans', function (Blueprint $table) {
+        Schema::create('pembayaran', function (Blueprint $table) {
             $table->increments('id_bayar');
             $table->unsignedInteger('id_faktur');
             $table->string('metode', 20);
@@ -132,7 +132,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->dateTime('tgl_cek_pusat')->nullable();
         });
 
-        Schema::create('kas_transaksis', function (Blueprint $table) {
+        Schema::create('kas_transaksi', function (Blueprint $table) {
             $table->increments('id_kas');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -144,7 +144,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->index(['id_cabang', 'tanggal']);
         });
 
-        Schema::create('laporan_harians', function (Blueprint $table) {
+        Schema::create('laporan_harian', function (Blueprint $table) {
             $table->increments('id_laporan');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -154,7 +154,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             $table->dateTime('tgl_kirim')->nullable();
             $table->unique(
                 ['id_cabang', 'tanggal', 'jenis_laporan'],
-                'laporan_harians_id_cabang_tanggal_jenis_laporan_unique'
+                'laporan_harian_id_cabang_tanggal_jenis_laporan_unique'
             );
         });
 
@@ -196,13 +196,13 @@ class IntegrasiLanjutanTest extends BaseTestCase
 
     public function test_b4_and_a8_stok_saldo_dan_antarcabang(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Gudang Uji Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-UJI-01',
             'nama_produk' => 'Kursi Pijat',
             'kategori' => 'Terapi',
@@ -210,7 +210,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 2,
@@ -282,7 +282,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             ->assertJsonPath('data.created', 1);
 
         // Masukkan 1 promo kadaluarsa untuk memastikan B15 memfilternya
-        DB::table('promos')->insert([
+        DB::table('promo')->insert([
             'kode_promo' => 'EXPIRED',
             'deskripsi' => 'Lama',
             'jenis_potongan' => 'nominal',
@@ -308,13 +308,13 @@ class IntegrasiLanjutanTest extends BaseTestCase
 
     public function test_a6_ambil_pengiriman_barang_pusat(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Gudang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Budi Gudang',
             'peran' => 'gudang_cabang',
@@ -345,26 +345,26 @@ class IntegrasiLanjutanTest extends BaseTestCase
 
     public function test_a3_kas_masuk_otomatis_terkirim_dan_tetap_aman_jika_pusat_gagal(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Showroom Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sari Sales',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Andi',
             'alamat' => 'Jambi',
             'no_hp' => '08123456789',
         ], 'id_pelanggan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'INV-TEST-001',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -375,7 +375,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 500000,
@@ -396,7 +396,7 @@ class IntegrasiLanjutanTest extends BaseTestCase
             ->assertOk()
             ->assertJsonPath('sinkronisasi_pusat.status', 'tertunda');
 
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_faktur' => $idFaktur,
             'jenis' => 'masuk',
             'jumlah' => 500000,

@@ -23,15 +23,15 @@ class FakturController extends Controller
     public function store(Request $request, IntegrasiPusatService $integrasi)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_pelanggan' => 'required|integer|exists:pelanggans,id_pelanggan',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_pelanggan' => 'required|integer|exists:pelanggan,id_pelanggan',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'tanggal' => 'required|date',
 
             'skema_pembayaran' => 'sometimes|in:sekali_bayar,cicilan',
 
             'items' => 'required|array|min:1',
-            'items.*.id_produk' => 'required|integer|distinct|exists:produks,id_produk',
+            'items.*.id_produk' => 'required|integer|distinct|exists:produk,id_produk',
             'items.*.jumlah' => 'required|integer|min:1',
         ]);
 
@@ -45,12 +45,12 @@ class FakturController extends Controller
                 ->firstOrFail();
 
             // Pastikan karyawan berasal dari cabang yang sama
-            $karyawanSesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
+            $karyawanesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
                 ->where('id_cabang', $cabang->id_cabang)
                 ->where('status', 'aktif')
                 ->exists();
 
-            if (!$karyawanSesuai) {
+            if (!$karyawanesuai) {
                 throw ValidationException::withMessages([
                     'id_karyawan' => 'Karyawan tidak aktif atau tidak terdaftar pada cabang yang dipilih.',
                 ]);
@@ -162,7 +162,7 @@ class FakturController extends Controller
             ]);
 
             return $faktur->load([
-                'detailFakturs.produk',
+                'detailfaktur.produk',
                 'pelanggan',
                 'cabang',
                 'karyawan',
@@ -200,13 +200,13 @@ class FakturController extends Controller
     public function show(Request $request, $id)
     {
         $faktur = Faktur::with([
-            'detailFakturs.produk',
+            'detailfaktur.produk',
             'pelanggan',
             'cabang',
             'karyawan',
             'promo',
             'poPengantaran',
-            'pembayarans',
+            'pembayaran',
         ])->findOrFail($id);
 
         // Batasi akses pengguna cabang berdasarkan identitas Keycloak.

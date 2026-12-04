@@ -21,7 +21,7 @@
                 <div class="card-title">Verifikasi Transaksi &amp; Pembayaran Cabang</div>
                 <div class="card-sub">Pembayaran yang diterima dari cabang (A2). Tandai dicek untuk memperbarui status di cabang (A9).</div>
             </div>
-            <span style="font-size:12px; color:#71717A; font-weight:500;">{{ $pembayarans->count() }} pembayaran</span>
+            <span style="font-size:12px; color:#71717A; font-weight:500;">{{ $pembayaran->count() }} pembayaran</span>
         </div>
         <div class="table-wrap">
             <table class="jaco-table">
@@ -35,7 +35,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($pembayarans as $pb)
+                    @forelse($pembayaran as $pb)
                     <tr>
                         <td><strong style="color:#2563EB;">{{ $pb->faktur->no_faktur ?? '-' }}</strong></td>
                         <td><strong>{{ $pb->faktur->cabang->nama_cabang ?? '-' }}</strong></td>
@@ -86,10 +86,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($cabangs as $cb)
+                        @forelse($cabang as $cb)
                         @php
-                            $jmlLap = \Illuminate\Support\Facades\Schema::hasTable('laporan_harians')
-                                ? \Illuminate\Support\Facades\DB::table('laporan_harians')
+                            $jmlLap = \Illuminate\Support\Facades\Schema::hasTable('laporan_harian')
+                                ? \Illuminate\Support\Facades\DB::table('laporan_harian')
                                     ->where('id_cabang', $cb->id_cabang)
                                     ->whereDate('tanggal', now()->toDateString())
                                     ->where('status_kirim', 'terkirim')
@@ -127,7 +127,7 @@
                     <div>
                         <label style="display:block; font-size:11.5px; font-weight:600; color:#27272A; margin-bottom:5px;">Cabang</label>
                         <select name="id_cabang" class="select" style="width:100%;" required>
-                            @foreach($cabangs as $c)
+                            @foreach($cabang as $c)
                                 <option value="{{ $c->id_cabang }}">{{ $c->nama_cabang }}</option>
                             @endforeach
                         </select>
@@ -135,7 +135,7 @@
                     <div>
                         <label style="display:block; font-size:11.5px; font-weight:600; color:#27272A; margin-bottom:5px;">Produk</label>
                         <select name="id_produk" class="select" style="width:100%;" required>
-                            @foreach($produks as $p)
+                            @foreach($produk as $p)
                                 <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
                             @endforeach
                         </select>

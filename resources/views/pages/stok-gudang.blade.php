@@ -11,7 +11,7 @@
         <div class="kpi-card">
             <div class="kpi-label">Total Saldo Stok Cabang</div>
             <div class="kpi-val">{{ number_format($totalStok, 0, ',', '.') }} <span style="font-size:12px; font-weight:500; color:#71717A;">unit</span></div>
-            <div class="kpi-foot">{{ $stoks->count() }} SKU terdaftar di cabang ini</div>
+            <div class="kpi-foot">{{ $stok->count() }} SKU terdaftar di cabang ini</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-label">Stok Mencapai Batas Minimum</div>
@@ -37,7 +37,7 @@
         <div class="card-header">
             <div>
                 <div class="card-title">Saldo Persediaan Barang Cabang</div>
-                <div class="card-sub">Data langsung dari tabel <code>stoks</code> di MySQL</div>
+                <div class="card-sub">Data langsung dari tabel <code>stok</code> di MySQL</div>
             </div>
         </div>
         <div class="table-wrap">
@@ -52,7 +52,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($stoks as $s)
+                    @foreach($stok as $s)
                     <tr>
                         <td><strong>{{ $s->produk->kode_produk ?? '-' }}</strong></td>
                         <td>{{ $s->produk->nama_produk ?? '-' }}</td>
@@ -128,7 +128,7 @@
             <form method="GET" action="{{ url('/stok') }}" style="display:flex; gap:8px; align-items:center;">
                 <input type="hidden" name="tab" value="antarcabang">
                 <select name="id_produk" class="select" onchange="this.form.submit()">
-                    @foreach($produks as $p)
+                    @foreach($produk as $p)
                         <option value="{{ $p->id_produk }}" {{ $selectedProdukId == $p->id_produk ? 'selected' : '' }}>
                             {{ $p->kode_produk }} — {{ $p->nama_produk }}
                         </option>
@@ -164,7 +164,7 @@
         <div class="card-header">
             <div>
                 <div class="card-title">Riwayat Mutasi Stok (30 Terakhir)</div>
-                <div class="card-sub">Jejak audit barang masuk dan keluar pada tabel <code>mutasi_stoks</code></div>
+                <div class="card-sub">Jejak audit barang masuk dan keluar pada tabel <code>mutasi_stok</code></div>
             </div>
         </div>
         <div class="table-wrap">

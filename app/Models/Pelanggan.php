@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pelanggan extends Model
 {
-    protected $table = 'pelanggans';
+    protected $table = 'pelanggan';
     protected $primaryKey = 'id_pelanggan';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -18,7 +18,7 @@ class Pelanggan extends Model
         'no_hp',
     ];
 
-    public function fakturs()
+    public function faktur()
     {
         return $this->hasMany(Faktur::class, 'id_pelanggan', 'id_pelanggan');
     }

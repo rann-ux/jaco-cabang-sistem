@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cabang extends Model
 {
-    protected $table = 'cabangs';
+    protected $table = 'cabang';
     protected $primaryKey = 'id_cabang';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -18,17 +18,17 @@ class Cabang extends Model
         'alamat',
     ];
 
-    public function karyawans()
+    public function karyawan()
     {
         return $this->hasMany(Karyawan::class, 'id_cabang', 'id_cabang');
     }
 
-    public function stoks()
+    public function stok()
     {
         return $this->hasMany(Stok::class, 'id_cabang', 'id_cabang');
     }
 
-    public function fakturs()
+    public function faktur()
     {
         return $this->hasMany(Faktur::class, 'id_cabang', 'id_cabang');
     }

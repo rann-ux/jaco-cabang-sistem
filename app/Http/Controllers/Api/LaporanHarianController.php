@@ -17,7 +17,7 @@ class LaporanHarianController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'sometimes|required|integer|exists:cabangs,id_cabang',
+            'id_cabang' => 'sometimes|required|integer|exists:cabang,id_cabang',
             'tanggal' => 'sometimes|required|date',
             'jenis_laporan' => 'sometimes|required|in:penjualan,stok,kas_masuk,kas_keluar',
         ]);
@@ -122,8 +122,8 @@ class LaporanHarianController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'tanggal' => 'required|date',
             'jenis_laporan' => 'required|in:penjualan,stok,kas_masuk,kas_keluar',
         ]);

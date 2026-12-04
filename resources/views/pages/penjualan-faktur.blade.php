@@ -15,7 +15,7 @@
     @endif
     <div class="tab-bar">
         <a href="{{ url('/penjualan?tab=buat') }}" class="tab-btn {{ $tab === 'buat' ? 'active' : '' }}" style="text-decoration:none;">+ Buat Faktur Baru</a>
-        <a href="{{ url('/penjualan?tab=daftar') }}" class="tab-btn {{ $tab === 'daftar' ? 'active' : '' }}" style="text-decoration:none;">Daftar Faktur &amp; Pembayaran ({{ $fakturs->count() }})</a>
+        <a href="{{ url('/penjualan?tab=daftar') }}" class="tab-btn {{ $tab === 'daftar' ? 'active' : '' }}" style="text-decoration:none;">Daftar Faktur &amp; Pembayaran ({{ $faktur->count() }})</a>
     </div>
 
     @if($tab === 'buat')
@@ -29,7 +29,7 @@
                 <div>
                     <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">Pelanggan</label>
                     <select name="id_pelanggan" class="select" style="width:100%;" required>
-                        @foreach($pelanggans as $pel)
+                        @foreach($pelanggan as $pel)
                             <option value="{{ $pel->id_pelanggan }}">{{ $pel->nama }} ({{ $pel->no_hp }})</option>
                         @endforeach
                     </select>
@@ -45,7 +45,7 @@
                     <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">Kode Promo (Opsional)</label>
                     <select name="kode_promo" class="select" style="width:100%;">
                         <option value="">-- Tanpa Promo --</option>
-                        @foreach($promos as $pr)
+                        @foreach($promo as $pr)
                             <option value="{{ $pr->kode_promo }}">{{ $pr->kode_promo }} — {{ $pr->nama_promo }}</option>
                         @endforeach
                     </select>
@@ -58,7 +58,7 @@
                     <div>
                         <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:5px;">Pilih Produk (Tampil Saldo Stok Cabang)</label>
                         <select name="items[0][id_produk]" class="select" style="width:100%;" required>
-                            @foreach($stoks as $s)
+                            @foreach($stok as $s)
                                 <option value="{{ $s->id_produk }}">
                                     {{ $s->produk->kode_produk ?? '' }} — {{ $s->produk->nama_produk ?? '' }} (Rp {{ number_format($s->produk->harga ?? 0, 0, ',', '.') }} | Stok: {{ $s->jumlah }})
                                 </option>
@@ -97,9 +97,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($fakturs as $f)
+                    @forelse($faktur as $f)
                     @php
-                        $dibayar = $f->pembayarans->sum('jumlah');
+                        $dibayar = $f->pembayaran->sum('jumlah');
                         $sisa = max(0, $f->total - $dibayar);
                     @endphp
                     <tr>

@@ -8,10 +8,10 @@
     </div>
 
     <div class="tab-bar">
-        <a href="{{ url('/master?tab=produk') }}" class="tab-btn {{ $tab === 'produk' ? 'active' : '' }}" style="text-decoration:none;">Katalog Produk ({{ $produks->count() }})</a>
-        <a href="{{ url('/master?tab=promo') }}" class="tab-btn {{ $tab === 'promo' ? 'active' : '' }}" style="text-decoration:none;">Promo Aktif ({{ $promos->count() }})</a>
-        <a href="{{ url('/master?tab=pelanggan') }}" class="tab-btn {{ $tab === 'pelanggan' ? 'active' : '' }}" style="text-decoration:none;">Data Pelanggan ({{ $pelanggans->count() }})</a>
-        <a href="{{ url('/master?tab=cabang') }}" class="tab-btn {{ $tab === 'cabang' ? 'active' : '' }}" style="text-decoration:none;">Jaringan Cabang ({{ $cabangs->count() }})</a>
+        <a href="{{ url('/master?tab=produk') }}" class="tab-btn {{ $tab === 'produk' ? 'active' : '' }}" style="text-decoration:none;">Katalog Produk ({{ $produk->count() }})</a>
+        <a href="{{ url('/master?tab=promo') }}" class="tab-btn {{ $tab === 'promo' ? 'active' : '' }}" style="text-decoration:none;">Promo Aktif ({{ $promo->count() }})</a>
+        <a href="{{ url('/master?tab=pelanggan') }}" class="tab-btn {{ $tab === 'pelanggan' ? 'active' : '' }}" style="text-decoration:none;">Data Pelanggan ({{ $pelanggan->count() }})</a>
+        <a href="{{ url('/master?tab=cabang') }}" class="tab-btn {{ $tab === 'cabang' ? 'active' : '' }}" style="text-decoration:none;">Jaringan Cabang ({{ $cabang->count() }})</a>
     </div>
 
     @if($tab === 'produk')
@@ -34,7 +34,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($produks as $p)
+                    @foreach($produk as $p)
                     <tr>
                         <td><strong>{{ $p->kode_produk }}</strong></td>
                         <td>{{ $p->nama_produk }}</td>
@@ -67,7 +67,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($promos as $pr)
+                    @forelse($promo as $pr)
                     <tr>
                         <td><strong>{{ $pr->kode_promo }}</strong></td>
                         <td>{{ $pr->nama_promo }}</td>
@@ -85,7 +85,7 @@
     @elseif($tab === 'pelanggan')
     <div class="card" style="padding: 20px 22px;">
         <div class="card-title" style="margin-bottom: 4px;">Tambah Pelanggan Baru</div>
-        <div class="card-sub" style="margin-bottom: 16px;">Data pelanggan baru akan langsung tersimpan ke tabel <code>pelanggans</code> di MySQL.</div>
+        <div class="card-sub" style="margin-bottom: 16px;">Data pelanggan baru akan langsung tersimpan ke tabel <code>pelanggan</code> di MySQL.</div>
         <form action="{{ url('/master/pelanggan') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; align-items: end;">
             @csrf
             <div>
@@ -107,7 +107,7 @@
     <div class="card">
         <div class="card-header">
             <div>
-                <div class="card-title">Daftar Pelanggan Terdaftar ({{ $pelanggans->count() }} Pelanggan)</div>
+                <div class="card-title">Daftar Pelanggan Terdaftar ({{ $pelanggan->count() }} Pelanggan)</div>
                 <div class="card-sub">Data aktual dari database MySQL</div>
             </div>
         </div>
@@ -122,7 +122,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($pelanggans as $pel)
+                    @forelse($pelanggan as $pel)
                     <tr>
                         <td>#{{ $pel->id_pelanggan }}</td>
                         <td><strong>{{ $pel->nama }}</strong></td>
@@ -155,7 +155,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($cabangs as $c)
+                    @foreach($cabang as $c)
                     <tr>
                         <td>{{ $c->id_cabang }}</td>
                         <td><strong>{{ $c->kode_cabang ?? 'CBG-' . $c->id_cabang }}</strong></td>

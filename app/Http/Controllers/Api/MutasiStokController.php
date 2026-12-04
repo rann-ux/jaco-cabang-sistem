@@ -17,9 +17,9 @@ class MutasiStokController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_produk' => 'required|integer|exists:produks,id_produk',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_produk' => 'required|integer|exists:produk,id_produk',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'jenis' => 'required|in:masuk,keluar',
             'jumlah' => 'required|integer|min:1',
             'tanggal' => 'sometimes|date',
@@ -30,12 +30,12 @@ class MutasiStokController extends Controller
 
         $result = DB::transaction(function () use ($validated, $tanggal) {
 
-            $karyawanSesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
+            $karyawanesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
                 ->where('id_cabang', $validated['id_cabang'])
                 ->where('status', 'aktif')
                 ->exists();
 
-            if (!$karyawanSesuai) {
+            if (!$karyawanesuai) {
                 throw ValidationException::withMessages([
                     'id_karyawan' => 'Karyawan tidak aktif atau tidak terdaftar pada cabang yang dipilih.',
                 ]);
@@ -127,7 +127,7 @@ class MutasiStokController extends Controller
     public function antarcabang(Request $request, IntegrasiPusatService $integrasi)
     {
         $request->validate([
-            'id_produk' => 'required|integer|exists:produks,id_produk',
+            'id_produk' => 'required|integer|exists:produk,id_produk',
         ]);
 
         try {

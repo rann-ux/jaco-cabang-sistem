@@ -16,7 +16,7 @@ class KasController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'sometimes|required|integer|exists:cabangs,id_cabang',
+            'id_cabang' => 'sometimes|required|integer|exists:cabang,id_cabang',
             'tanggal' => 'sometimes|required|date',
             'jenis' => 'sometimes|required|in:masuk,keluar,setoran',
         ]);
@@ -59,8 +59,8 @@ class KasController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'jenis' => 'required|in:keluar,setoran',
             'jumlah' => 'required|numeric|gt:0',
             'tanggal' => 'sometimes|required|date',

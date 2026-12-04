@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('karyawans', function (Blueprint $table) {
+        Schema::table('karyawan', function (Blueprint $table) {
             $table->string('keycloak_id', 36)
                 ->nullable()
                 ->unique()
@@ -18,7 +18,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('karyawans', function (Blueprint $table) {
+        Schema::table('karyawan', function (Blueprint $table) {
             $table->dropUnique(['keycloak_id']);
             $table->dropColumn('keycloak_id');
         });

@@ -92,7 +92,7 @@ class SimpulWebController extends Controller
         $kasMasuk = KasTransaksi::where('id_cabang', $idCabang)->whereDate('tanggal', $today)->where('jenis', 'masuk')->sum('jumlah');
         $kasKeluar = KasTransaksi::where('id_cabang', $idCabang)->whereDate('tanggal', $today)->whereIn('jenis', ['keluar', 'setoran'])->sum('jumlah');
 
-        $fakturs = Faktur::with(['pelanggan', 'pembayarans'])
+        $faktur = Faktur::with(['pelanggan', 'pembayaran'])
             ->where('id_cabang', $idCabang)
             ->latest('id_faktur')
             ->take(5)
@@ -112,11 +112,11 @@ class SimpulWebController extends Controller
         $total7Hari = collect($tren7Hari)->sum('total');
 
         $aktivitas = [];
-        if ($fakturs->first()) {
+        if ($faktur->first()) {
             $aktivitas[] = [
                 'judul' => 'Transaksi penjualan berhasil',
-                'sub' => 'Faktur ' . $fakturs->first()->no_faktur . ' · ' . \Carbon\Carbon::parse($fakturs->first()->tanggal)->format('H:i'),
-                'nilai' => 'Rp ' . number_format($fakturs->first()->total, 0, ',', '.'),
+                'sub' => 'Faktur ' . $faktur->first()->no_faktur . ' · ' . \Carbon\Carbon::parse($faktur->first()->tanggal)->format('H:i'),
+                'nilai' => 'Rp ' . number_format($faktur->first()->total, 0, ',', '.'),
                 'warna' => 'emerald',
             ];
         }
@@ -154,7 +154,7 @@ class SimpulWebController extends Controller
             'kategoriCount',
             'kasMasuk',
             'kasKeluar',
-            'fakturs',
+            'faktur',
             'tren7Hari',
             'total7Hari',
             'aktivitas'
@@ -165,19 +165,19 @@ class SimpulWebController extends Controller
     public function master(Request $request)
     {
         $tab = $request->query('tab', 'produk');
-        $produks = Produk::orderBy('kode_produk')->get();
+        $produk = Produk::orderBy('kode_produk')->get();
         $kategoris = Produk::distinct('kategori')->pluck('kategori');
-        $promos = Promo::where('status', 'aktif')->orderBy('kode_promo')->get();
-        $pelanggans = Pelanggan::orderBy('id_pelanggan')->get();
-        $cabangs = Cabang::orderBy('id_cabang')->get();
+        $promo = Promo::where('status', 'aktif')->orderBy('kode_promo')->get();
+        $pelanggan = Pelanggan::orderBy('id_pelanggan')->get();
+        $cabang = Cabang::orderBy('id_cabang')->get();
 
         return view('pages.produk-promo-pelanggan', array_merge($this->baseViewData(), compact(
             'tab',
-            'produks',
+            'produk',
             'kategoris',
-            'promos',
-            'pelanggans',
-            'cabangs'
+            'promo',
+            'pelanggan',
+            'cabang'
         )));
     }
 
@@ -201,9 +201,9 @@ class SimpulWebController extends Controller
         $idCabang = $this->currentCabangId();
         $selectedProdukId = (int) $request->query('id_produk', Produk::value('id_produk') ?? 1);
 
-        $stoks = Stok::with('produk')->where('id_cabang', $idCabang)->get();
-        $totalStok = $stoks->sum('jumlah');
-        $stokMinimumCount = $stoks->filter(fn($s) => $s->jumlah <= $s->batas_minimum)->count();
+        $stok = Stok::with('produk')->where('id_cabang', $idCabang)->get();
+        $totalStok = $stok->sum('jumlah');
+        $stokMinimumCount = $stok->filter(fn($s) => $s->jumlah <= $s->batas_minimum)->count();
 
         $kirimanPusat = [
             ['no_dokumen_pusat' => 'KRM-0261', 'id_produk' => 7, 'jumlah' => 6, 'tanggal_kirim' => now()->format('d M Y')],
@@ -224,11 +224,11 @@ class SimpulWebController extends Controller
         }
 
         $diterimaDocs = PenerimaanBarang::where('id_cabang', $idCabang)->pluck('no_dokumen_pusat')->toArray();
-        $produksById = Produk::all()->keyBy('id_produk');
+        $produkById = Produk::all()->keyBy('id_produk');
 
         foreach ($kirimanPusat as &$k) {
             $k['sudah_diterima'] = in_array($k['no_dokumen_pusat'], $diterimaDocs);
-            $prod = $produksById->get($k['id_produk']);
+            $prod = $produkById->get($k['id_produk']);
             $k['nama_produk'] = $prod?->nama_produk ?? ('Produk #' . $k['id_produk']);
             $k['kode_produk'] = $prod?->kode_produk ?? 'PRD';
             $k['tanggal_kirim'] = $k['tanggal_kirim'] ?? now()->format('d M Y');
@@ -252,12 +252,12 @@ class SimpulWebController extends Controller
             ->take(30)
             ->get();
 
-        $produks = Produk::orderBy('kode_produk')->get();
-        $selectedProduk = $produksById->get($selectedProdukId);
+        $produk = Produk::orderBy('kode_produk')->get();
+        $selectedProduk = $produkById->get($selectedProdukId);
 
         return view('pages.stok-gudang', array_merge($this->baseViewData(), compact(
             'tab',
-            'stoks',
+            'stok',
             'totalStok',
             'stokMinimumCount',
             'kirimanPusat',
@@ -265,7 +265,7 @@ class SimpulWebController extends Controller
             'stokAntarCabang',
             'selectedProdukId',
             'selectedProduk',
-            'produks',
+            'produk',
             'mutasis',
             'idCabang'
         )));
@@ -327,31 +327,31 @@ class SimpulWebController extends Controller
         $tab = $request->query('tab', 'buat');
         $idCabang = $this->currentCabangId();
 
-        $pelanggans = Pelanggan::orderBy('nama')->get();
-        $stoks = Stok::with('produk')->where('id_cabang', $idCabang)->get();
-        $promos = Promo::where('status', 'aktif')->get();
-        $fakturs = Faktur::with(['pelanggan', 'details.produk', 'pembayarans', 'poPengantaran'])
+        $pelanggan = Pelanggan::orderBy('nama')->get();
+        $stok = Stok::with('produk')->where('id_cabang', $idCabang)->get();
+        $promo = Promo::where('status', 'aktif')->get();
+        $faktur = Faktur::with(['pelanggan', 'details.produk', 'pembayaran', 'poPengantaran'])
             ->where('id_cabang', $idCabang)
             ->latest('id_faktur')
             ->get();
 
         return view('pages.penjualan-faktur', array_merge($this->baseViewData(), compact(
             'tab',
-            'pelanggans',
-            'stoks',
-            'promos',
-            'fakturs'
+            'pelanggan',
+            'stok',
+            'promo',
+            'faktur'
         )));
     }
 
     public function storeFaktur(Request $request)
     {
         $request->validate([
-            'id_pelanggan' => 'required|integer|exists:pelanggans,id_pelanggan',
+            'id_pelanggan' => 'required|integer|exists:pelanggan,id_pelanggan',
             'skema_pembayaran' => 'required|in:sekali_bayar,cicilan',
             'kode_promo' => 'nullable|string',
             'items' => 'required|array|min:1',
-            'items.*.id_produk' => 'required|integer|exists:produks,id_produk',
+            'items.*.id_produk' => 'required|integer|exists:produk,id_produk',
             'items.*.jumlah' => 'required|integer|min:1',
         ]);
 
@@ -441,14 +441,14 @@ class SimpulWebController extends Controller
 
             return redirect('/penjualan?tab=daftar')->with('sukses', "Faktur {$noFaktur}, Detail Faktur, PO Pengantaran, dan Pemotongan Stok berhasil disimpan.");
         } catch (\Throwable $e) {
-            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggans' => Pelanggan::orderBy('nama')->get(), 'stoks' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promos' => Promo::where('status', 'aktif')->get(), 'fakturs' => collect()]), 409);
+            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggan' => Pelanggan::orderBy('nama')->get(), 'stok' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promo' => Promo::where('status', 'aktif')->get(), 'faktur' => collect()]), 409);
         }
     }
 
     public function storePembayaran(Request $request)
     {
         $request->validate([
-            'id_faktur' => 'required|integer|exists:fakturs,id_faktur',
+            'id_faktur' => 'required|integer|exists:faktur,id_faktur',
             'metode' => 'required|in:tunai,debit,transfer',
             'jumlah' => 'required|numeric|min:1',
         ]);
@@ -496,7 +496,7 @@ class SimpulWebController extends Controller
 
             return redirect('/penjualan?tab=daftar')->with('sukses', 'Pembayaran berhasil dicatat, diverifikasi sales, dan Kas Masuk otomatis bertambah.');
         } catch (\Throwable $e) {
-            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggans' => Pelanggan::orderBy('nama')->get(), 'stoks' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promos' => Promo::where('status', 'aktif')->get(), 'fakturs' => collect()]), 409);
+            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggan' => Pelanggan::orderBy('nama')->get(), 'stok' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promo' => Promo::where('status', 'aktif')->get(), 'faktur' => collect()]), 409);
         }
     }
 
@@ -626,15 +626,15 @@ class SimpulWebController extends Controller
     // --- 7. SISTEM PUSAT TIRUAN ---
     public function pusat()
     {
-        $pembayarans = Pembayaran::with('faktur.cabang')
+        $pembayaran = Pembayaran::with('faktur.cabang')
             ->where('status_verifikasi_sales', true)
             ->latest('id_bayar')
             ->get();
 
-        $cabangs = Cabang::all();
+        $cabang = Cabang::all();
         $today = now()->toDateString();
 
-        $rekapLaporan = $cabangs->map(function ($c) use ($today) {
+        $rekapLaporan = $cabang->map(function ($c) use ($today) {
             $count = LaporanHarian::where('id_cabang', $c->id_cabang)
                 ->whereDate('tanggal', $today)
                 ->where('status_kirim', 'terkirim')
@@ -645,14 +645,14 @@ class SimpulWebController extends Controller
             ];
         });
 
-        $produks = Produk::orderBy('kode_produk')->get();
+        $produk = Produk::orderBy('kode_produk')->get();
         $kirimanBaru = session('pusat_kiriman_baru', []);
 
         return view('pages.pantau-pusat', array_merge($this->baseViewData(), compact(
-            'pembayarans',
-            'cabangs',
+            'pembayaran',
+            'cabang',
             'rekapLaporan',
-            'produks',
+            'produk',
             'kirimanBaru'
         )));
     }
@@ -671,8 +671,8 @@ class SimpulWebController extends Controller
     public function pusatKirimBarang(Request $request)
     {
         $data = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_produk' => 'required|integer|exists:produks,id_produk',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_produk' => 'required|integer|exists:produk,id_produk',
             'jumlah' => 'required|integer|min:1',
         ]);
 

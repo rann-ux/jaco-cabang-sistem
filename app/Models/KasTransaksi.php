@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class KasTransaksi extends Model
 {
-    protected $table = 'kas_transaksis';
+    protected $table = 'kas_transaksi';
     protected $primaryKey = 'id_kas';
     public $incrementing = true;
     protected $keyType = 'int';

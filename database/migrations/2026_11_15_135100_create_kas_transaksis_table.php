@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('kas_transaksis', function (Blueprint $table) {
+        Schema::create('kas_transaksi', function (Blueprint $table) {
             $table->increments('id_kas');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -21,24 +21,24 @@ return new class extends Migration
 
             $table->foreign('id_cabang')
                 ->references('id_cabang')
-                ->on('cabangs')
+                ->on('cabang')
                 ->restrictOnDelete();
 
             $table->foreign('id_karyawan')
                 ->references('id_karyawan')
-                ->on('karyawans')
+                ->on('karyawan')
                 ->restrictOnDelete();
 
             $table->foreign('id_faktur')
                 ->references('id_faktur')
-                ->on('fakturs')
+                ->on('faktur')
                 ->restrictOnDelete();
 
             $table->index(['id_cabang', 'tanggal']);
         });
 
         DB::statement("
-            ALTER TABLE kas_transaksis
+            ALTER TABLE kas_transaksi
             ADD CONSTRAINT chk_kas_jumlah_positive
             CHECK (jumlah > 0)
         ");
@@ -46,6 +46,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('kas_transaksis');
+        Schema::dropIfExists('kas_transaksi');
     }
 };

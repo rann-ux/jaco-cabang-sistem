@@ -52,7 +52,7 @@
         <div style="padding: 18px 22px; border-bottom: 1px solid #F1F1F4; display: flex; align-items: center; justify-content: space-between;">
             <div>
                 <div style="font-size: 15px; font-weight: 700; color: #18181B;">Catat Pembayaran Faktur</div>
-                <div id="bayarFakturSub" style="font-size: 11.5px; color: #71717A;">Pembayaran cicilan diperbolehkan; otomatis membentuk Kas Masuk (B3, B9).</div>
+                <div id="bayarfakturub" style="font-size: 11.5px; color: #71717A;">Pembayaran cicilan diperbolehkan; otomatis membentuk Kas Masuk (B3, B9).</div>
             </div>
             <button type="button" onclick="closeModal('modalBayar')" style="color: #71717A; font-size: 18px;">&times;</button>
         </div>

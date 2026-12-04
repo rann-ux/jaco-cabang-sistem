@@ -16,7 +16,7 @@
     $seg = request()->segment(1) ?: 'dashboard';
     $currentLabel = $isPusat ? 'Pantau Cabang' : ($pageMap[$seg] ?? 'Dashboard');
 @endphp
-<header class="topbar">
+<header class="topbar" data-active-page="{{ $currentLabel }}">
     <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
         <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Buka menu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -24,7 +24,7 @@
         <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-width: 0;">
             <span id="headerBreadcrumbRoot" style="color: #71717A;">{{ $isPusat ? 'Sistem Pusat Tiruan' : 'JACO' }}</span>
             <span style="color: #D4D4D8; font-weight: 700;">/</span>
-            <span id="headerBreadcrumbPage" style="color: #18181B; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $currentLabel }}</span>
+            <span id="headerBreadcrumbPage" data-locked="true" style="color: #18181B; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $currentLabel }}</span>
         </div>
     </div>
 

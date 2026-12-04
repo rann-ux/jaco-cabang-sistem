@@ -120,7 +120,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($fakturs as $f)
+                    @forelse($faktur as $f)
                     <tr>
                         <td><strong>{{ $f->no_faktur }}</strong></td>
                         <td>{{ $f->pelanggan->nama ?? '-' }}</td>

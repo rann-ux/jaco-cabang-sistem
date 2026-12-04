@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('produks', function (Blueprint $table) {
+        Schema::create('produk', function (Blueprint $table) {
             $table->increments('id_produk');
             $table->string('kode_produk', 30)->unique();
             $table->string('nama_produk', 150);
@@ -19,13 +19,13 @@ return new class extends Migration
         });
 
         DB::statement("
-            ALTER TABLE produks
+            ALTER TABLE produk
             ADD CONSTRAINT chk_produk_harga_nonneg
             CHECK (harga >= 0)
         ");
 
         DB::statement("
-            ALTER TABLE produks
+            ALTER TABLE produk
             ADD CONSTRAINT chk_produk_masa_garansi_nonneg
             CHECK (masa_garansi >= 0)
         ");
@@ -33,6 +33,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('produks');
+        Schema::dropIfExists('produk');
     }
 };

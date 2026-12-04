@@ -19,7 +19,7 @@ class MasterDataTest extends BaseTestCase
         parent::setUp();
 
         // Membuat tabel sementara khusus pengujian SQLite.
-        Schema::create('produks', function (Blueprint $table) {
+        Schema::create('produk', function (Blueprint $table) {
             $table->increments('id_produk');
             $table->string('kode_produk', 30)->unique();
             $table->string('nama_produk', 150);
@@ -28,7 +28,7 @@ class MasterDataTest extends BaseTestCase
             $table->integer('masa_garansi')->default(0);
         });
 
-        Schema::create('promos', function (Blueprint $table) {
+        Schema::create('promo', function (Blueprint $table) {
             $table->increments('id_promo');
             $table->string('kode_promo', 30)->unique();
             $table->string('deskripsi', 255);
@@ -39,21 +39,21 @@ class MasterDataTest extends BaseTestCase
             $table->string('status', 20)->default('aktif');
         });
 
-        Schema::create('cabangs', function (Blueprint $table) {
+        Schema::create('cabang', function (Blueprint $table) {
             $table->increments('id_cabang');
             $table->string('nama_cabang', 100);
             $table->string('jenis', 20);
             $table->text('alamat');
         });
 
-        Schema::create('pelanggans', function (Blueprint $table) {
+        Schema::create('pelanggan', function (Blueprint $table) {
             $table->increments('id_pelanggan');
             $table->string('nama', 100);
             $table->text('alamat');
             $table->string('no_hp', 20);
         });
 
-        Schema::create('karyawans', function (Blueprint $table) {
+        Schema::create('karyawan', function (Blueprint $table) {
             $table->increments('id_karyawan');
             $table->string('keycloak_id', 36)->nullable()->unique();
             $table->unsignedInteger('id_cabang');
@@ -62,7 +62,7 @@ class MasterDataTest extends BaseTestCase
             $table->string('status', 20)->default('aktif');
         });
 
-        Schema::create('stoks', function (Blueprint $table) {
+        Schema::create('stok', function (Blueprint $table) {
             $table->increments('id_stok');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_produk');
@@ -73,7 +73,7 @@ class MasterDataTest extends BaseTestCase
             $table->unique(['id_cabang', 'id_produk']);
         });
 
-        Schema::create('penerimaan_barangs', function (Blueprint $table) {
+        Schema::create('penerimaan_barang', function (Blueprint $table) {
             $table->increments('id_penerimaan');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_produk');
@@ -89,7 +89,7 @@ class MasterDataTest extends BaseTestCase
             ]);
         });
 
-        Schema::create('mutasi_stoks', function (Blueprint $table) {
+        Schema::create('mutasi_stok', function (Blueprint $table) {
             $table->increments('id_mutasi');
             $table->unsignedInteger('id_stok');
             $table->unsignedInteger('id_karyawan');
@@ -100,7 +100,7 @@ class MasterDataTest extends BaseTestCase
         });
 
 
-        Schema::create('fakturs', function (Blueprint $table) {
+        Schema::create('faktur', function (Blueprint $table) {
             $table->increments('id_faktur');
             $table->string('no_faktur', 30)->unique();
             $table->unsignedInteger('id_cabang');
@@ -115,7 +115,7 @@ class MasterDataTest extends BaseTestCase
             $table->index(['id_cabang', 'tanggal']);
         });
 
-        Schema::create('detail_fakturs', function (Blueprint $table) {
+        Schema::create('detail_faktur', function (Blueprint $table) {
             $table->increments('id_detail');
             $table->unsignedInteger('id_faktur');
             $table->unsignedInteger('id_produk');
@@ -124,14 +124,14 @@ class MasterDataTest extends BaseTestCase
             $table->decimal('subtotal', 15, 2);
         });
 
-        Schema::create('po_pengantarans', function (Blueprint $table) {
+        Schema::create('po_pengantaran', function (Blueprint $table) {
             $table->increments('id_po');
             $table->unsignedInteger('id_faktur')->unique();
             $table->date('tanggal');
             $table->string('status', 20)->default('baru');
         });
 
-        Schema::create('pembayarans', function (Blueprint $table) {
+        Schema::create('pembayaran', function (Blueprint $table) {
             $table->increments('id_bayar');
             $table->unsignedInteger('id_faktur');
             $table->string('metode', 20);
@@ -142,7 +142,7 @@ class MasterDataTest extends BaseTestCase
             $table->dateTime('tgl_cek_pusat')->nullable();
         });
 
-        Schema::create('kas_transaksis', function (Blueprint $table) {
+        Schema::create('kas_transaksi', function (Blueprint $table) {
             $table->increments('id_kas');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -154,7 +154,7 @@ class MasterDataTest extends BaseTestCase
             $table->index(['id_cabang', 'tanggal']);
         });
 
-        Schema::create('laporan_harians', function (Blueprint $table) {
+        Schema::create('laporan_harian', function (Blueprint $table) {
             $table->increments('id_laporan');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -165,7 +165,7 @@ class MasterDataTest extends BaseTestCase
 
             $table->unique(
                 ['id_cabang', 'tanggal', 'jenis_laporan'],
-                'laporan_harians_id_cabang_tanggal_jenis_laporan_unique'
+                'laporan_harian_id_cabang_tanggal_jenis_laporan_unique'
             );
         });
 
@@ -235,7 +235,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.created', 1)
             ->assertJsonPath('data.updated', 0);
 
-        $this->assertDatabaseHas('produks', [
+        $this->assertDatabaseHas('produk', [
             'kode_produk' => 'PRD001',
             'nama_produk' => 'Laptop',
         ]);
@@ -251,13 +251,13 @@ class MasterDataTest extends BaseTestCase
             ], 500),
         ]);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -277,7 +277,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('sinkronisasi_pusat', 'gagal')
             ->assertJsonPath('respons_pusat', null);
 
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'jenis' => 'setoran',
@@ -285,7 +285,7 @@ class MasterDataTest extends BaseTestCase
         ]);
     }
 
-    public function test_admin_pusat_can_sync_promos(): void
+    public function test_admin_pusat_can_sync_promo(): void
     {
         $response = $this->postJson('/api/v1/sinkronisasi/promo', [
             'data' => [
@@ -305,7 +305,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.created', 1)
             ->assertJsonPath('data.updated', 0);
 
-        $this->assertDatabaseHas('promos', [
+        $this->assertDatabaseHas('promo', [
             'kode_promo' => 'PROMO001',
             'nilai' => 15,
         ]);
@@ -328,7 +328,7 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('data.0.harga');
 
-        $this->assertDatabaseMissing('produks', [
+        $this->assertDatabaseMissing('produk', [
             'kode_produk' => 'PRD002',
         ]);
     }
@@ -352,7 +352,7 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('data.0.nilai');
 
-        $this->assertDatabaseMissing('promos', [
+        $this->assertDatabaseMissing('promo', [
             'kode_promo' => 'PROMO002',
         ]);
     }
@@ -405,7 +405,7 @@ class MasterDataTest extends BaseTestCase
         $this->deleteJson("/api/v1/cabang/{$id}")
             ->assertOk();
 
-        $this->assertDatabaseMissing('cabangs', [
+        $this->assertDatabaseMissing('cabang', [
             'id_cabang' => $id,
         ]);
     }
@@ -441,7 +441,7 @@ class MasterDataTest extends BaseTestCase
         $this->deleteJson("/api/v1/pelanggan/{$id}")
             ->assertOk();
 
-        $this->assertDatabaseMissing('pelanggans', [
+        $this->assertDatabaseMissing('pelanggan', [
             'id_pelanggan' => $id,
         ]);
     }
@@ -504,13 +504,13 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.created', 0)
             ->assertJsonPath('data.updated', 1);
 
-        $this->assertDatabaseHas('produks', [
+        $this->assertDatabaseHas('produk', [
             'kode_produk' => 'PRD004',
             'nama_produk' => 'Laptop Terbaru',
             'harga' => 7000000,
         ]);
 
-        $this->assertDatabaseCount('produks', 1);
+        $this->assertDatabaseCount('produk', 1);
     }
 
     public function test_sync_existing_promo_updates_data(): void
@@ -541,13 +541,13 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.created', 0)
             ->assertJsonPath('data.updated', 1);
 
-        $this->assertDatabaseHas('promos', [
+        $this->assertDatabaseHas('promo', [
             'kode_promo' => 'PROMO004',
             'deskripsi' => 'Promo Terbaru',
             'nilai' => 20,
         ]);
 
-        $this->assertDatabaseCount('promos', 1);
+        $this->assertDatabaseCount('promo', 1);
     }
 
     public function test_gudang_can_receive_goods_and_increase_stock(): void
@@ -562,14 +562,14 @@ class MasterDataTest extends BaseTestCase
         ]);
 
         // Menyiapkan data cabang.
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
         // Menyiapkan data produk.
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD010',
             'nama_produk' => 'Laptop Uji',
             'kategori' => 'Elektronik',
@@ -578,7 +578,7 @@ class MasterDataTest extends BaseTestCase
         ], 'id_produk');
 
         // Menyiapkan karyawan aktif pada cabang tersebut.
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -600,14 +600,14 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.jumlah', 10);
 
         // Memastikan stok bertambah.
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
         ]);
 
         // Memastikan penerimaan tercatat.
-        $this->assertDatabaseHas('penerimaan_barangs', [
+        $this->assertDatabaseHas('penerimaan_barang', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -615,7 +615,7 @@ class MasterDataTest extends BaseTestCase
         ]);
 
         // Memastikan mutasi stok masuk tercatat.
-        $this->assertDatabaseHas('mutasi_stoks', [
+        $this->assertDatabaseHas('mutasi_stok', [
             'jenis' => 'masuk',
             'jumlah' => 10,
             'referensi_dokumen' => 'DOC-TEST-001',
@@ -629,14 +629,14 @@ class MasterDataTest extends BaseTestCase
         $this->setKeycloakRoles(['gudang_cabang']);
 
         // Menyiapkan cabang.
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
         // Menyiapkan produk.
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD011',
             'nama_produk' => 'Monitor Uji',
             'kategori' => 'Elektronik',
@@ -645,7 +645,7 @@ class MasterDataTest extends BaseTestCase
         ], 'id_produk');
 
         // Menyiapkan karyawan gudang aktif.
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -653,7 +653,7 @@ class MasterDataTest extends BaseTestCase
         ], 'id_karyawan');
 
         // Stok awal 10 unit.
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -671,7 +671,7 @@ class MasterDataTest extends BaseTestCase
             'referensi_dokumen' => 'MUT-TEST-001',
         ])->assertCreated();
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 15,
         ]);
@@ -687,38 +687,38 @@ class MasterDataTest extends BaseTestCase
         ])->assertCreated();
 
         // Stok akhir harus 11 unit.
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 11,
         ]);
 
         // Memastikan kedua mutasi tercatat.
-        $this->assertDatabaseHas('mutasi_stoks', [
+        $this->assertDatabaseHas('mutasi_stok', [
             'id_stok' => $idStok,
             'jenis' => 'masuk',
             'jumlah' => 5,
         ]);
 
-        $this->assertDatabaseHas('mutasi_stoks', [
+        $this->assertDatabaseHas('mutasi_stok', [
             'id_stok' => $idStok,
             'jenis' => 'keluar',
             'jumlah' => 4,
         ]);
 
-        $this->assertDatabaseCount('mutasi_stoks', 2);
+        $this->assertDatabaseCount('mutasi_stok', 2);
     }
 
     public function test_stock_out_is_rejected_when_stock_is_insufficient(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD012',
             'nama_produk' => 'Keyboard Uji',
             'kategori' => 'Elektronik',
@@ -726,14 +726,14 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 5,
@@ -754,13 +754,13 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonValidationErrors('jumlah');
 
         // Stok tetap 5 karena transaksi ditolak.
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 5,
         ]);
 
         // Tidak boleh ada catatan mutasi baru.
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_duplicate_goods_receipt_is_rejected(): void
@@ -773,13 +773,13 @@ class MasterDataTest extends BaseTestCase
             ], 201),
         ]);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD013',
             'nama_produk' => 'Mouse Uji',
             'kategori' => 'Elektronik',
@@ -787,7 +787,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -813,14 +813,14 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonValidationErrors('no_dokumen_pusat');
 
         // Stok hanya bertambah satu kali.
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
         ]);
 
-        $this->assertDatabaseCount('penerimaan_barangs', 1);
-        $this->assertDatabaseCount('mutasi_stoks', 1);
+        $this->assertDatabaseCount('penerimaan_barang', 1);
+        $this->assertDatabaseCount('mutasi_stok', 1);
 
         Http::assertSentCount(1);
     }
@@ -830,20 +830,20 @@ class MasterDataTest extends BaseTestCase
         $this->setKeycloakRoles(['gudang_cabang']);
 
         // Menyiapkan dua cabang.
-        $idCabangA = DB::table('cabangs')->insertGetId([
+        $idCabangA = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangB = DB::table('cabangs')->insertGetId([
+        $idCabangB = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Palembang',
             'jenis' => 'gudang',
             'alamat' => 'Kota Palembang',
         ], 'id_cabang');
 
         // Menyiapkan produk.
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD013',
             'nama_produk' => 'Monitor Uji',
             'kategori' => 'Elektronik',
@@ -852,7 +852,7 @@ class MasterDataTest extends BaseTestCase
         ], 'id_produk');
 
         // Karyawan terdaftar pada Cabang A.
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangA,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -873,24 +873,24 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonValidationErrors('id_karyawan');
 
         // Memastikan stok tidak bertambah.
-        $this->assertDatabaseCount('stoks', 0);
+        $this->assertDatabaseCount('stok', 0);
 
         // Memastikan penerimaan dan mutasi tidak tercatat.
-        $this->assertDatabaseCount('penerimaan_barangs', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('penerimaan_barang', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_goods_receipt_is_rejected_when_employee_is_inactive(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD014',
             'nama_produk' => 'Printer Uji',
             'kategori' => 'Elektronik',
@@ -899,7 +899,7 @@ class MasterDataTest extends BaseTestCase
         ], 'id_produk');
 
         // Karyawan berstatus tidak aktif.
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Mantan Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -918,28 +918,28 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_karyawan');
 
-        $this->assertDatabaseCount('stoks', 0);
-        $this->assertDatabaseCount('penerimaan_barangs', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('stok', 0);
+        $this->assertDatabaseCount('penerimaan_barang', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_stock_mutation_is_rejected_when_employee_belongs_to_another_branch(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabangA = DB::table('cabangs')->insertGetId([
+        $idCabangA = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangB = DB::table('cabangs')->insertGetId([
+        $idCabangB = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Palembang',
             'jenis' => 'gudang',
             'alamat' => 'Kota Palembang',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD015',
             'nama_produk' => 'Mouse Uji',
             'kategori' => 'Elektronik',
@@ -947,14 +947,14 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangA,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabangB,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -974,25 +974,25 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_karyawan');
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 10,
         ]);
 
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_stock_mutation_is_rejected_when_employee_is_inactive(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD016',
             'nama_produk' => 'Speaker Uji',
             'kategori' => 'Elektronik',
@@ -1000,14 +1000,14 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'nonaktif',
         ], 'id_karyawan');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1027,25 +1027,25 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_karyawan');
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 10,
         ]);
 
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_stock_mutation_is_rejected_when_stock_record_does_not_exist(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD017',
             'nama_produk' => 'Headset Uji',
             'kategori' => 'Elektronik',
@@ -1053,7 +1053,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -1074,8 +1074,8 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_produk');
 
-        $this->assertDatabaseCount('stoks', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('stok', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_sales_role_cannot_receive_goods(): void
@@ -1093,9 +1093,9 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('penerimaan_barangs', 0);
-        $this->assertDatabaseCount('stoks', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('penerimaan_barang', 0);
+        $this->assertDatabaseCount('stok', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_sales_role_cannot_record_stock_mutation(): void
@@ -1113,8 +1113,8 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('mutasi_stoks', 0);
-        $this->assertDatabaseCount('stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
+        $this->assertDatabaseCount('stok', 0);
     }
 
     public function test_goods_receipt_is_saved_locally_when_central_integration_fails(): void
@@ -1128,13 +1128,13 @@ class MasterDataTest extends BaseTestCase
             ], 500),
         ]);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD018',
             'nama_produk' => 'Laptop Integrasi Uji',
             'kategori' => 'Elektronik',
@@ -1142,7 +1142,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -1164,14 +1164,14 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.jumlah', 10);
 
         // Memastikan stok tetap bertambah.
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
         ]);
 
         // Memastikan penerimaan tetap tercatat.
-        $this->assertDatabaseHas('penerimaan_barangs', [
+        $this->assertDatabaseHas('penerimaan_barang', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1179,7 +1179,7 @@ class MasterDataTest extends BaseTestCase
         ]);
 
         // Memastikan mutasi stok masuk tetap tercatat.
-        $this->assertDatabaseHas('mutasi_stoks', [
+        $this->assertDatabaseHas('mutasi_stok', [
             'jenis' => 'masuk',
             'jumlah' => 10,
             'referensi_dokumen' => 'DOC-TEST-008',
@@ -1192,13 +1192,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD019',
             'nama_produk' => 'Produk Uji',
             'kategori' => 'Elektronik',
@@ -1206,7 +1206,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -1225,22 +1225,22 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('penerimaan_barangs', 0);
-        $this->assertDatabaseCount('stoks', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('penerimaan_barang', 0);
+        $this->assertDatabaseCount('stok', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_goods_receipt_rejects_negative_quantity(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD020',
             'nama_produk' => 'Produk Uji Negatif',
             'kategori' => 'Elektronik',
@@ -1248,7 +1248,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
@@ -1267,22 +1267,22 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('penerimaan_barangs', 0);
-        $this->assertDatabaseCount('stoks', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('penerimaan_barang', 0);
+        $this->assertDatabaseCount('stok', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_stock_mutation_rejects_zero_quantity(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD021',
             'nama_produk' => 'Produk Mutasi Uji',
             'kategori' => 'Elektronik',
@@ -1290,14 +1290,14 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1317,25 +1317,25 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 10,
         ]);
 
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_stock_mutation_rejects_negative_quantity(): void
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'gudang',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD022',
             'nama_produk' => 'Produk Mutasi Negatif',
             'kategori' => 'Elektronik',
@@ -1343,14 +1343,14 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1370,12 +1370,12 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 10,
         ]);
 
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_sales_can_create_invoice_and_decrease_stock(): void
@@ -1384,26 +1384,26 @@ class MasterDataTest extends BaseTestCase
 
         Http::fake();
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD100',
             'nama_produk' => 'Produk Penjualan Uji',
             'kategori' => 'Elektronik',
@@ -1411,7 +1411,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1435,7 +1435,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertCreated();
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
             'id_karyawan' => $idKaryawan,
@@ -1444,50 +1444,50 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ]);
 
-        $this->assertDatabaseHas('detail_fakturs', [
+        $this->assertDatabaseHas('detail_faktur', [
             'id_produk' => $idProduk,
             'jumlah' => 2,
             'harga_satuan' => 100000,
             'subtotal' => 200000,
         ]);
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 8,
         ]);
 
-        $this->assertDatabaseHas('mutasi_stoks', [
+        $this->assertDatabaseHas('mutasi_stok', [
             'id_stok' => $idStok,
             'id_karyawan' => $idKaryawan,
             'jenis' => 'keluar',
             'jumlah' => 2,
         ]);
 
-        $this->assertDatabaseCount('po_pengantarans', 1);
+        $this->assertDatabaseCount('po_pengantaran', 1);
     }
 
     private function buatFakturUntukTestB2(): array
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Uji B2',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji B2',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji B2',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'INV-UJI-B2',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -1524,7 +1524,7 @@ class MasterDataTest extends BaseTestCase
     {
         $faktur = $this->buatFakturUntukTestB2();
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Lain',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
@@ -1543,7 +1543,7 @@ class MasterDataTest extends BaseTestCase
 
     public function test_invoice_detail_returns_404_when_invoice_does_not_exist(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Uji B2',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
@@ -1562,26 +1562,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD101',
             'nama_produk' => 'Produk Stok Terbatas',
             'kategori' => 'Elektronik',
@@ -1589,7 +1589,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idStok = DB::table('stoks')->insertGetId([
+        $idStok = DB::table('stok')->insertGetId([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 2,
@@ -1615,12 +1615,12 @@ class MasterDataTest extends BaseTestCase
                 'message' => 'Stok tidak mencukupi. Stok tersedia: 2',
             ]);
 
-        $this->assertDatabaseCount('fakturs', 0);
-        $this->assertDatabaseCount('detail_fakturs', 0);
-        $this->assertDatabaseCount('po_pengantarans', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('faktur', 0);
+        $this->assertDatabaseCount('detail_faktur', 0);
+        $this->assertDatabaseCount('po_pengantaran', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
 
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseHas('stok', [
             'id_stok' => $idStok,
             'jumlah' => 2,
         ]);
@@ -1630,32 +1630,32 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Palembang',
             'jenis' => 'showroom',
             'alamat' => 'Kota Palembang',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangLain,
             'nama' => 'Sales Cabang Lain',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD102',
             'nama_produk' => 'Produk Uji',
             'kategori' => 'Elektronik',
@@ -1663,7 +1663,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1687,36 +1687,36 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_karyawan');
 
-        $this->assertDatabaseCount('fakturs', 0);
-        $this->assertDatabaseCount('detail_fakturs', 0);
-        $this->assertDatabaseCount('po_pengantarans', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('faktur', 0);
+        $this->assertDatabaseCount('detail_faktur', 0);
+        $this->assertDatabaseCount('po_pengantaran', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_invoice_is_rejected_when_employee_is_inactive(): void
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Nonaktif',
             'peran' => 'sales_cabang',
             'status' => 'nonaktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD103',
             'nama_produk' => 'Produk Uji',
             'kategori' => 'Elektronik',
@@ -1724,7 +1724,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -1748,36 +1748,36 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('id_karyawan');
 
-        $this->assertDatabaseCount('fakturs', 0);
-        $this->assertDatabaseCount('detail_fakturs', 0);
-        $this->assertDatabaseCount('po_pengantarans', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('faktur', 0);
+        $this->assertDatabaseCount('detail_faktur', 0);
+        $this->assertDatabaseCount('po_pengantaran', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
     
     public function test_sales_can_record_full_payment_for_single_payment_invoice(): void
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-001',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -1799,7 +1799,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertSuccessful();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 200000,
@@ -1807,7 +1807,7 @@ class MasterDataTest extends BaseTestCase
             'status_cek_pusat' => 0,
         ]);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'status' => 'belum_dibayar',
         ]);
@@ -1817,26 +1817,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-002',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -1858,9 +1858,9 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertUnprocessable();
 
-        $this->assertDatabaseCount('pembayarans', 0);
+        $this->assertDatabaseCount('pembayaran', 0);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'status' => 'belum_dibayar',
         ]);
@@ -1870,26 +1870,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-003',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -1911,7 +1911,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertSuccessful();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_faktur' => $idFaktur,
             'metode' => 'transfer',
             'jumlah' => 100000,
@@ -1919,7 +1919,7 @@ class MasterDataTest extends BaseTestCase
             'status_cek_pusat' => 0,
         ]);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'status' => 'belum_dibayar',
         ]);
@@ -1929,26 +1929,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-004',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -1959,7 +1959,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 200000,
@@ -1975,17 +1975,17 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertSuccessful();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => 1,
         ]);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'status' => 'lunas',
         ]);
 
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'id_faktur' => $idFaktur,
@@ -1998,26 +1998,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-005',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2028,7 +2028,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'transfer',
             'jumlah' => 100000,
@@ -2044,17 +2044,17 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertSuccessful();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => 1,
         ]);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'status' => 'dibayar_sebagian',
         ]);
 
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_faktur' => $idFaktur,
             'jenis' => 'masuk',
             'jumlah' => 100000,
@@ -2065,26 +2065,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-006',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2095,7 +2095,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'dibayar_sebagian',
         ], 'id_faktur');
 
-        DB::table('pembayarans')->insert([
+        DB::table('pembayaran')->insert([
             'id_faktur' => $idFaktur,
             'metode' => 'transfer',
             'jumlah' => 150000,
@@ -2116,9 +2116,9 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertUnprocessable();
 
-        $this->assertDatabaseCount('pembayarans', 1);
+        $this->assertDatabaseCount('pembayaran', 1);
 
-        $this->assertDatabaseHas('fakturs', [
+        $this->assertDatabaseHas('faktur', [
             'id_faktur' => $idFaktur,
             'total' => 200000,
         ]);
@@ -2128,26 +2128,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_pusat']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-007',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2158,7 +2158,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 200000,
@@ -2174,14 +2174,14 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertSuccessful();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => 1,
             'status_cek_pusat' => 1,
         ]);
 
         $this->assertNotNull(
-            DB::table('pembayarans')
+            DB::table('pembayaran')
                 ->where('id_bayar', $idPembayaran)
                 ->value('tgl_cek_pusat')
         );
@@ -2191,26 +2191,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_pusat']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-008',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2221,7 +2221,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 200000,
@@ -2237,7 +2237,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertUnprocessable();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => 0,
             'status_cek_pusat' => 0,
@@ -2249,26 +2249,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB001-20261127-009',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2279,7 +2279,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'lunas',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 200000,
@@ -2295,9 +2295,9 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertUnprocessable();
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => 1,
         ]);
@@ -2307,26 +2307,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['gudang_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Petugas Gudang',
             'peran' => 'gudang_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD104',
             'nama_produk' => 'Produk Uji',
             'kategori' => 'Elektronik',
@@ -2334,7 +2334,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -2357,8 +2357,8 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('fakturs', 0);
-        $this->assertDatabaseHas('stoks', [
+        $this->assertDatabaseCount('faktur', 0);
+        $this->assertDatabaseHas('stok', [
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 10,
@@ -2369,26 +2369,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_pusat']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB00120261127001',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2399,7 +2399,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'belum_dibayar',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 100000,
@@ -2414,38 +2414,38 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_verifikasi_sales' => false,
         ]);
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_admin_pusat_cannot_check_payment_twice(): void
     {
         $this->setKeycloakRoles(['admin_pusat']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB00120261127001',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2456,7 +2456,7 @@ class MasterDataTest extends BaseTestCase
             'status' => 'lunas',
         ], 'id_faktur');
 
-        $idPembayaran = DB::table('pembayarans')->insertGetId([
+        $idPembayaran = DB::table('pembayaran')->insertGetId([
             'id_faktur' => $idFaktur,
             'metode' => 'tunai',
             'jumlah' => 100000,
@@ -2472,7 +2472,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertUnprocessable();
 
-        $this->assertDatabaseHas('pembayarans', [
+        $this->assertDatabaseHas('pembayaran', [
             'id_bayar' => $idPembayaran,
             'status_cek_pusat' => true,
             'tgl_cek_pusat' => '2026-11-27 10:00:00',
@@ -2493,26 +2493,26 @@ class MasterDataTest extends BaseTestCase
         $this->setKeycloakRoles(['sales_cabang']);
         Http::fake();
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD105',
             'nama_produk' => 'Produk Tanpa Stok',
             'kategori' => 'Elektronik',
@@ -2536,35 +2536,35 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('items.0.id_produk');
 
-        $this->assertDatabaseCount('fakturs', 0);
-        $this->assertDatabaseCount('detail_fakturs', 0);
-        $this->assertDatabaseCount('mutasi_stoks', 0);
+        $this->assertDatabaseCount('faktur', 0);
+        $this->assertDatabaseCount('detail_faktur', 0);
+        $this->assertDatabaseCount('mutasi_stok', 0);
     }
 
     public function test_payment_rejects_zero_amount(): void
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB00120261127002',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2587,33 +2587,33 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('pembayarans', 0);
+        $this->assertDatabaseCount('pembayaran', 0);
     }
 
     public function test_payment_rejects_negative_amount(): void
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Uji',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Uji',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idFaktur = DB::table('fakturs')->insertGetId([
+        $idFaktur = DB::table('faktur')->insertGetId([
             'no_faktur' => 'CB00120261127003',
             'id_cabang' => $idCabang,
             'id_pelanggan' => $idPelanggan,
@@ -2636,20 +2636,20 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('pembayarans', 0);
+        $this->assertDatabaseCount('pembayaran', 0);
     }
 
     public function test_admin_cabang_can_record_cash_out_transaction(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -2671,8 +2671,8 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.jumlah', '250000.00')
             ->assertJsonPath('data.keterangan', 'Pembelian perlengkapan kantor');
 
-        $this->assertDatabaseCount('kas_transaksis', 1);
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseCount('kas_transaksi', 1);
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'id_faktur' => null,
@@ -2692,13 +2692,13 @@ class MasterDataTest extends BaseTestCase
             ], 201),
         ]);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -2718,7 +2718,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('sinkronisasi_pusat', 'berhasil')
             ->assertJsonPath('respons_pusat.success', true);
 
-        $this->assertDatabaseCount('kas_transaksis', 1);
+        $this->assertDatabaseCount('kas_transaksi', 1);
 
         Http::assertSent(function ($request) use ($idCabang) {
             return $request->url() === 'http://central-mock:3000/api/v1/kas'
@@ -2733,13 +2733,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -2759,7 +2759,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.jenis', 'setoran')
             ->assertJsonPath('data.jumlah', '500000.00');
 
-        $this->assertDatabaseHas('kas_transaksis', [
+        $this->assertDatabaseHas('kas_transaksi', [
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'jenis' => 'setoran',
@@ -2772,13 +2772,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -2796,20 +2796,20 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_cash_transaction_rejects_negative_amount(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -2827,26 +2827,26 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('jumlah');
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_cash_transaction_is_rejected_when_employee_belongs_to_another_branch(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangLain,
             'nama' => 'Admin Cabang Lain',
             'peran' => 'admin_cabang',
@@ -2867,20 +2867,20 @@ class MasterDataTest extends BaseTestCase
                 'Karyawan tidak aktif atau bukan bagian dari cabang tersebut.'
             );
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_cash_transaction_is_rejected_when_employee_is_inactive(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Tidak Aktif',
             'peran' => 'admin_cabang',
@@ -2901,27 +2901,27 @@ class MasterDataTest extends BaseTestCase
                 'Karyawan tidak aktif atau bukan bagian dari cabang tersebut.'
             );
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_admin_cabang_can_view_cash_transactions(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'id_faktur' => null,
@@ -2944,26 +2944,26 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -3008,20 +3008,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idKas = DB::table('kas_transaksis')->insertGetId([
+        $idKas = DB::table('kas_transaksi')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'id_faktur' => null,
@@ -3044,13 +3044,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Cabang',
             'peran' => 'sales_cabang',
@@ -3067,7 +3067,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_sales_cannot_view_cash_transactions(): void
@@ -3078,20 +3078,20 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_cash_transaction_rejects_manual_cash_in(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -3109,20 +3109,20 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertInvalid(['jenis']);
 
-        $this->assertDatabaseCount('kas_transaksis', 0);
+        $this->assertDatabaseCount('kas_transaksi', 0);
     }
 
     public function test_admin_cabang_can_create_daily_report(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -3143,7 +3143,7 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('data.jenis_laporan', 'penjualan')
             ->assertJsonPath('data.status_kirim', 'belum_kirim');
 
-        $this->assertDatabaseHas('laporan_harians', [
+        $this->assertDatabaseHas('laporan_harian', [
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27 00:00:00',
@@ -3156,13 +3156,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Cabang',
             'peran' => 'admin_cabang',
@@ -3187,26 +3187,26 @@ class MasterDataTest extends BaseTestCase
                 'Laporan untuk cabang, tanggal, dan jenis tersebut sudah tersedia.'
             );
 
-        $this->assertDatabaseCount('laporan_harians', 1);
+        $this->assertDatabaseCount('laporan_harian', 1);
     }
 
     public function test_daily_report_is_rejected_when_employee_belongs_to_another_branch(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangLain,
             'nama' => 'Admin Cabang Lain',
             'peran' => 'admin_cabang',
@@ -3226,20 +3226,20 @@ class MasterDataTest extends BaseTestCase
                 'Karyawan tidak aktif atau bukan bagian dari cabang tersebut.'
             );
 
-        $this->assertDatabaseCount('laporan_harians', 0);
+        $this->assertDatabaseCount('laporan_harian', 0);
     }
 
     public function test_daily_report_is_rejected_when_employee_is_inactive(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Tidak Aktif',
             'peran' => 'admin_cabang',
@@ -3259,20 +3259,20 @@ class MasterDataTest extends BaseTestCase
                 'Karyawan tidak aktif atau bukan bagian dari cabang tersebut.'
             );
 
-        $this->assertDatabaseCount('laporan_harians', 0);
+        $this->assertDatabaseCount('laporan_harian', 0);
     }
 
     public function test_sales_cannot_create_daily_report(): void
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Jambi',
             'peran' => 'sales_cabang',
@@ -3288,27 +3288,27 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseCount('laporan_harians', 0);
+        $this->assertDatabaseCount('laporan_harian', 0);
     }
 
     public function test_admin_cabang_can_view_daily_reports(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        DB::table('laporan_harians')->insert([
+        DB::table('laporan_harian')->insert([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3329,20 +3329,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        DB::table('laporan_harians')->insert([
+        DB::table('laporan_harian')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -3375,20 +3375,20 @@ class MasterDataTest extends BaseTestCase
     public function test_admin_cabang_can_view_daily_report_detail(): void
     {
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3418,20 +3418,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3454,13 +3454,13 @@ class MasterDataTest extends BaseTestCase
             ->assertJsonPath('message', 'Laporan berhasil dikirim ke sistem pusat.')
             ->assertJsonPath('data.status_kirim', 'terkirim');
 
-        $this->assertDatabaseHas('laporan_harians', [
+        $this->assertDatabaseHas('laporan_harian', [
             'id_laporan' => $idLaporan,
             'status_kirim' => 'terkirim',
         ]);
 
         $this->assertNotNull(
-            DB::table('laporan_harians')
+            DB::table('laporan_harian')
                 ->where('id_laporan', $idLaporan)
                 ->value('tgl_kirim')
         );
@@ -3470,20 +3470,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3508,7 +3508,7 @@ class MasterDataTest extends BaseTestCase
                 'Pengiriman laporan ke sistem pusat gagal.'
             );
 
-        $this->assertDatabaseHas('laporan_harians', [
+        $this->assertDatabaseHas('laporan_harian', [
             'id_laporan' => $idLaporan,
             'status_kirim' => 'belum_kirim',
             'tgl_kirim' => null,
@@ -3519,20 +3519,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3551,7 +3551,7 @@ class MasterDataTest extends BaseTestCase
                 'Laporan ini sudah pernah dikirim.'
             );
 
-        $this->assertDatabaseHas('laporan_harians', [
+        $this->assertDatabaseHas('laporan_harian', [
             'id_laporan' => $idLaporan,
             'status_kirim' => 'terkirim',
         ]);
@@ -3561,20 +3561,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Jambi',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3589,7 +3589,7 @@ class MasterDataTest extends BaseTestCase
 
         $response->assertForbidden();
 
-        $this->assertDatabaseHas('laporan_harians', [
+        $this->assertDatabaseHas('laporan_harian', [
             'id_laporan' => $idLaporan,
             'status_kirim' => 'belum_kirim',
             'tgl_kirim' => null,
@@ -3609,20 +3609,20 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['sales_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Sales Jambi',
             'peran' => 'sales_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3642,13 +3642,13 @@ class MasterDataTest extends BaseTestCase
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3665,20 +3665,20 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors(['jenis_laporan']);
 
-        $this->assertDatabaseCount('laporan_harians', 0);
+        $this->assertDatabaseCount('laporan_harian', 0);
     }
 
     public function test_daily_report_rejects_invalid_date(): void
     {
         $this->setKeycloakRoles(['admin_cabang']);
 
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3695,18 +3695,18 @@ class MasterDataTest extends BaseTestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors(['tanggal']);
 
-        $this->assertDatabaseCount('laporan_harians', 0);
+        $this->assertDatabaseCount('laporan_harian', 0);
     }
 
     public function test_daily_cash_in_report_calculates_correct_summary(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3719,7 +3719,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3728,7 +3728,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -3771,13 +3771,13 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_cash_out_report_calculates_correct_summary(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3790,7 +3790,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3799,7 +3799,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -3842,13 +3842,13 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_sales_report_calculates_correct_summary(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3861,13 +3861,13 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Jambi',
             'no_hp' => '081234567890',
             'alamat' => 'Kota Jambi',
         ], 'id_pelanggan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3876,7 +3876,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('fakturs')->insert([
+        DB::table('faktur')->insert([
             [
                 'no_faktur' => 'INV-TEST-001',
                 'id_cabang' => $idCabang,
@@ -3913,13 +3913,13 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_stock_report_calculates_correct_summary(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -3932,7 +3932,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idProduk1 = DB::table('produks')->insertGetId([
+        $idProduk1 = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-TEST-001',
             'nama_produk' => 'Produk A',
             'kategori' => 'Elektronik',
@@ -3940,7 +3940,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idProduk2 = DB::table('produks')->insertGetId([
+        $idProduk2 = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-TEST-002',
             'nama_produk' => 'Produk B',
             'kategori' => 'Elektronik',
@@ -3948,7 +3948,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idProduk3 = DB::table('produks')->insertGetId([
+        $idProduk3 = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-TEST-003',
             'nama_produk' => 'Produk C',
             'kategori' => 'Elektronik',
@@ -3956,7 +3956,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -3965,7 +3965,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_produk' => $idProduk1,
@@ -4002,19 +4002,19 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_stock_report_only_counts_stock_from_its_branch(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4027,7 +4027,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idProduk1 = DB::table('produks')->insertGetId([
+        $idProduk1 = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-LOCAL-001',
             'nama_produk' => 'Produk Lokal',
             'kategori' => 'Elektronik',
@@ -4035,7 +4035,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idProduk2 = DB::table('produks')->insertGetId([
+        $idProduk2 = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-OTHER-001',
             'nama_produk' => 'Produk Cabang Lain',
             'kategori' => 'Elektronik',
@@ -4043,7 +4043,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4052,7 +4052,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_produk' => $idProduk1,
@@ -4083,13 +4083,13 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_stock_report_includes_products_with_zero_stock(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4102,7 +4102,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-ZERO-001',
             'nama_produk' => 'Produk Stok Habis',
             'kategori' => 'Elektronik',
@@ -4110,7 +4110,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4119,7 +4119,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 0,
@@ -4142,13 +4142,13 @@ class MasterDataTest extends BaseTestCase
     
     public function test_daily_stock_report_counts_stock_equal_to_minimum(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4161,7 +4161,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idProduk = DB::table('produks')->insertGetId([
+        $idProduk = DB::table('produk')->insertGetId([
             'kode_produk' => 'PRD-MIN-001',
             'nama_produk' => 'Produk Batas Minimum',
             'kategori' => 'Elektronik',
@@ -4169,7 +4169,7 @@ class MasterDataTest extends BaseTestCase
             'masa_garansi' => 12,
         ], 'id_produk');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4178,7 +4178,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('stoks')->insert([
+        DB::table('stok')->insert([
             'id_cabang' => $idCabang,
             'id_produk' => $idProduk,
             'jumlah' => 5,
@@ -4200,19 +4200,19 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_sales_report_only_counts_invoices_from_its_branch_and_date(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4225,13 +4225,13 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idPelanggan = DB::table('pelanggans')->insertGetId([
+        $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama' => 'Pelanggan Jambi',
             'alamat' => 'Kota Jambi',
             'no_hp' => '081234567890',
         ], 'id_pelanggan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4240,7 +4240,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('fakturs')->insert([
+        DB::table('faktur')->insert([
             [
                 'no_faktur' => 'INV-LOCAL-001',
                 'id_cabang' => $idCabang,
@@ -4286,19 +4286,19 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_cash_in_report_only_counts_transactions_from_its_branch_and_date(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4311,7 +4311,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4320,7 +4320,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -4367,19 +4367,19 @@ class MasterDataTest extends BaseTestCase
 
     public function test_daily_cash_out_report_only_counts_transactions_from_its_branch_and_date(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4392,7 +4392,7 @@ class MasterDataTest extends BaseTestCase
             $idCabang
         );
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabang,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',
@@ -4401,7 +4401,7 @@ class MasterDataTest extends BaseTestCase
             'tgl_kirim' => null,
         ], 'id_laporan');
 
-        DB::table('kas_transaksis')->insert([
+        DB::table('kas_transaksi')->insert([
             [
                 'id_cabang' => $idCabang,
                 'id_karyawan' => $idKaryawan,
@@ -4448,20 +4448,20 @@ class MasterDataTest extends BaseTestCase
 
     public function test_admin_cabang_cannot_view_daily_report_from_another_branch(): void
     {
-        $idCabang = DB::table('cabangs')->insertGetId([
+        $idCabang = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Jambi',
             'jenis' => 'showroom',
             'alamat' => 'Kota Jambi',
         ], 'id_cabang');
 
-        $idCabangLain = DB::table('cabangs')->insertGetId([
+        $idCabangLain = DB::table('cabang')->insertGetId([
             'nama_cabang' => 'Cabang Muaro',
             'jenis' => 'showroom',
             'alamat' => 'Muaro Jambi',
         ], 'id_cabang');
 
         // Admin yang sedang login berasal dari cabang 1.
-        $idAdmin = DB::table('karyawans')->insertGetId([
+        $idAdmin = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabang,
             'nama' => 'Admin Jambi',
             'peran' => 'admin_cabang',
@@ -4475,14 +4475,14 @@ class MasterDataTest extends BaseTestCase
         );
 
         // Laporan yang akan diakses berasal dari cabang lain.
-        $idKaryawan = DB::table('karyawans')->insertGetId([
+        $idKaryawan = DB::table('karyawan')->insertGetId([
             'id_cabang' => $idCabangLain,
             'nama' => 'Admin Muaro',
             'peran' => 'admin_cabang',
             'status' => 'aktif',
         ], 'id_karyawan');
 
-        $idLaporan = DB::table('laporan_harians')->insertGetId([
+        $idLaporan = DB::table('laporan_harian')->insertGetId([
             'id_cabang' => $idCabangLain,
             'id_karyawan' => $idKaryawan,
             'tanggal' => '2026-11-27',

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Produk extends Model
 {
-    protected $table = 'produks';
+    protected $table = 'produk';
     protected $primaryKey = 'id_produk';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -25,12 +25,12 @@ class Produk extends Model
         'masa_garansi' => 'integer',
     ];
 
-    public function stoks()
+    public function stok()
     {
         return $this->hasMany(Stok::class, 'id_produk', 'id_produk');
     }
 
-    public function detailFakturs()
+    public function detailfaktur()
     {
         return $this->hasMany(DetailFaktur::class, 'id_produk', 'id_produk');
     }

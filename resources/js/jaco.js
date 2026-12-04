@@ -25,7 +25,7 @@ const state = {
     appliedPromo: null,
     cart: [],
 
-    cabangs: [
+    cabang: [
         { id: 1,  nama: 'Showroom Jambi Kota',         jenis: 'Showroom', alamat: 'Jl. Sultan Thaha No. 15, Kota Jambi', kota: 'Cabang Jambi' },
         { id: 2,  nama: 'Showroom Jambi Mayang',       jenis: 'Showroom', alamat: 'Jl. Orang Kayo Hitam No. 22, Kota Jambi', kota: 'Cabang Jambi' },
         { id: 3,  nama: 'Showroom Jambi Simpang Rimbo',jenis: 'Showroom', alamat: 'Jl. Lingkar Barat No. 5, Kota Jambi', kota: 'Cabang Jambi' },
@@ -38,7 +38,7 @@ const state = {
         { id: 28, nama: 'Showroom Bandung',            jenis: 'Showroom', alamat: 'Jl. Soekarno-Hatta No. 37, Bandung', kota: 'Cabang Bandung' },
     ],
 
-    produks: [
+    produk: [
         { id: 1, kode: 'PRD-001', nama: 'Kursi Pijat Relaksasi',   kategori: 'Terapi',       harga: 8500000, garansi: 24 },
         { id: 2, kode: 'PRD-002', nama: 'Treadmill Elektrik Lipat',  kategori: 'Kebugaran',    harga: 4200000, garansi: 12 },
         { id: 3, kode: 'PRD-003', nama: 'Sepeda Statis Magnetik',    kategori: 'Kebugaran',    harga: 1950000, garansi: 12 },
@@ -48,14 +48,14 @@ const state = {
         { id: 7, kode: 'PRD-007', nama: 'Matras Kesehatan Magnetik', kategori: 'Terapi',       harga: 5800000, garansi: 24 },
     ],
 
-    promos: [
+    promo: [
         { kode: 'HEMAT10',   deskripsi: 'Diskon 10% semua produk',                  jenis: 'persen',  nilai: 10,     periode: '1 Nov 2026 – 30 Nov 2026',  sisa: '10 hari lagi', status: 'Aktif' },
         { kode: 'NOV250',    deskripsi: 'Potongan Rp 250.000 min. belanja Rp 1,5 jt',jenis: 'nominal', nilai: 250000, periode: '1 Nov 2026 – 30 Nov 2026',  sisa: '10 hari lagi', status: 'Aktif' },
         { kode: 'PIJAT15',   deskripsi: 'Diskon 15% kursi pijat & matras terapi',   jenis: 'persen',  nilai: 15,     periode: '10 Nov 2026 – 10 Des 2026', sisa: '20 hari lagi', status: 'Aktif' },
         { kode: 'PRM092026', deskripsi: 'Promo Gajian Nasional (Periode 1)',        jenis: 'persen',  nilai: 9,      periode: '1 Nov 2026 – 31 Des 2026',  sisa: '41 hari lagi', status: 'Aktif' },
     ],
 
-    pelanggans: [
+    pelanggan: [
         { id: 1, nama: 'Budi Santoso',    alamat: 'Jl. Kenanga No. 12, Kota Jambi',            hp: '0812-7000-1101' },
         { id: 2, nama: 'Siti Rahmawati',  alamat: 'Perum Villa Indah Blok B5, Kota Jambi',     hp: '0813-7000-2202' },
         { id: 3, nama: 'Hendra Gunawan',  alamat: 'Jl. Gajah Mada No. 8, Kota Jambi',          hp: '0821-7000-3303' },
@@ -66,7 +66,7 @@ const state = {
         { id: 8, nama: 'CV Sejahtera',    alamat: 'Jl. Gatot Subroto No. 19, Kota Jambi',      hp: '0812-7000-8808' },
     ],
 
-    stoks: [
+    stok: [
         { produkId: 1, kode: 'PRD-001', nama: 'Kursi Pijat Relaksasi',   stok: 6,  min: 3, updated: '19 Nov 2026' },
         { produkId: 2, kode: 'PRD-002', nama: 'Treadmill Elektrik Lipat',  stok: 4,  min: 4, updated: '20 Nov 2026' },
         { produkId: 3, kode: 'PRD-003', nama: 'Sepeda Statis Magnetik',    stok: 9,  min: 3, updated: '20 Nov 2026' },
@@ -76,7 +76,7 @@ const state = {
         { produkId: 7, kode: 'PRD-007', nama: 'Matras Kesehatan Magnetik', stok: 8,  min: 3, updated: '19 Nov 2026' },
     ],
 
-    antarcabangStok: {
+    antarcabangtok: {
         1: [ { id: 1, cabang: 'Cabang Jambi', stok: 6, self: true }, { id: 2, cabang: 'Cabang Palembang', stok: 2 }, { id: 3, cabang: 'Cabang Pekanbaru', stok: 3 }, { id: 4, cabang: 'Cabang Jakarta', stok: 10 }, { id: 5, cabang: 'Cabang Bandung', stok: 4 } ],
         2: [ { id: 1, cabang: 'Cabang Jambi', stok: 4, self: true }, { id: 2, cabang: 'Cabang Palembang', stok: 6 }, { id: 3, cabang: 'Cabang Pekanbaru', stok: 2 }, { id: 4, cabang: 'Cabang Jakarta', stok: 12 }, { id: 5, cabang: 'Cabang Bandung', stok: 5 } ],
         3: [ { id: 1, cabang: 'Cabang Jambi', stok: 9, self: true }, { id: 2, cabang: 'Cabang Palembang', stok: 5 }, { id: 3, cabang: 'Cabang Pekanbaru', stok: 0 }, { id: 4, cabang: 'Cabang Jakarta', stok: 8 },  { id: 5, cabang: 'Cabang Bandung', stok: 6 } ],
@@ -98,7 +98,7 @@ const state = {
         { waktu: '19 Nov 2026 11:30', jenis: 'Masuk',  produk: 'Matras Kesehatan Magnetik', jumlah: '+12', sumber: 'KRM-0250',      oleh: 'Joko Pratama' },
     ],
 
-    fakturs: [
+    faktur: [
         {
             no: 'INV-2026-0018', cabang: 'Cabang Jambi', pelanggan: 'Hendra Gunawan', tanggal: '20 Nov 2026',
             total: 900000, dibayar: 0, status: 'Belum dibayar', cekPusat: '—',
@@ -149,7 +149,7 @@ const state = {
         { waktu: '10:15', endpoint: 'A5', ket: 'Sinkronisasi promo dari pusat',  status: 200 },
     ],
 
-    pusatLaporanCabangs: [
+    pusatLaporancabang: [
         { cabang: 'Cabang Jambi',     diterima: 0, total: 4 },
         { cabang: 'Cabang Palembang', diterima: 4, total: 4 },
         { cabang: 'Cabang Pekanbaru', diterima: 4, total: 4 },
@@ -372,7 +372,7 @@ function selectCabang(id, nama) {
     document.getElementById('headerCabangLabel').textContent = nama;
     document.getElementById('fakturCabangInput').value = nama;
     document.getElementById('ringkasanSub').textContent = `Faktur baru · ${nama}`;
-    document.getElementById('kasCabangSub').textContent = `Kas masuk, kas keluar, dan setoran ${nama}.`;
+    document.getElementById('kascabangub').textContent = `Kas masuk, kas keluar, dan setoran ${nama}.`;
     document.getElementById('dashWelcomeSub').textContent =
         `Selamat datang kembali, ${state.role.name.split(' ')[0]}. Berikut ringkasan operasional ${nama} hari ini.`;
 
@@ -435,11 +435,11 @@ function renderAll() {
     renderPelangganTable();
     renderCabangTable();
     renderStokTable();
-    renderStokAntarcabangSelect();
+    renderStokAntarcabangelect();
     renderStokAntarcabangTable();
     renderKirimanTable();
     renderMutasiTable();
-    renderFakturSelects();
+    renderfakturelects();
     renderCart();
     renderFakturTable();
     renderKasSummaryAndTable();
@@ -450,7 +450,7 @@ function renderAll() {
 }
 
 function renderDashboard() {
-    const totalStok = state.stoks.reduce((s, x) => s + x.stok, 0);
+    const totalStok = state.stok.reduce((s, x) => s + x.stok, 0);
     document.getElementById('kpiStokTersedia').textContent = totalStok.toLocaleString('id-ID');
 
     document.getElementById('dashActivityList').innerHTML = state.activities.slice(0, 4).map(a => `
@@ -497,12 +497,12 @@ function renderDashboardChart() {
 function renderProdukTable() {
     const q = (document.getElementById('searchProduk')?.value || '').toLowerCase();
     const kat = document.getElementById('filterKategoriProduk')?.value || '';
-    const list = state.produks.filter(p =>
+    const list = state.produk.filter(p =>
         (!kat || p.kategori === kat) &&
         (p.kode.toLowerCase().includes(q) || p.nama.toLowerCase().includes(q))
     );
     document.getElementById('produkCountLabel').textContent = `${list.length} produk`;
-    document.getElementById('produkFooterInfo').textContent = `Menampilkan 1–${list.length} dari ${state.produks.length} data`;
+    document.getElementById('produkFooterInfo').textContent = `Menampilkan 1–${list.length} dari ${state.produk.length} data`;
     document.getElementById('produkTableBody').innerHTML = list.map(p => `
         <tr>
             <td style="color:#2563EB; font-weight:600;">${p.kode}</td>
@@ -517,7 +517,7 @@ function renderProdukTable() {
 function renderPromoTable() {
     const q = (document.getElementById('searchPromo')?.value || '').toLowerCase();
     const jenis = document.getElementById('filterJenisPromo')?.value || '';
-    const list = state.promos.filter(p =>
+    const list = state.promo.filter(p =>
         (!jenis || p.jenis === jenis) &&
         (p.kode.toLowerCase().includes(q) || p.deskripsi.toLowerCase().includes(q))
     );
@@ -536,7 +536,7 @@ function renderPromoTable() {
 
 function renderPelangganTable() {
     const q = (document.getElementById('searchPelanggan')?.value || '').toLowerCase();
-    const list = state.pelanggans.filter(p =>
+    const list = state.pelanggan.filter(p =>
         p.nama.toLowerCase().includes(q) || p.alamat.toLowerCase().includes(q) || p.hp.toLowerCase().includes(q)
     );
     document.getElementById('pelangganCountLabel').textContent = `${list.length} pelanggan`;
@@ -552,7 +552,7 @@ function renderPelangganTable() {
 
 function renderCabangTable() {
     const q = (document.getElementById('searchCabang')?.value || '').toLowerCase();
-    const list = state.cabangs.filter(c =>
+    const list = state.cabang.filter(c =>
         c.nama.toLowerCase().includes(q) || c.alamat.toLowerCase().includes(q) || c.jenis.toLowerCase().includes(q)
     );
     document.getElementById('cabangCountLabel').textContent = `${list.length} lokasi`;
@@ -566,7 +566,7 @@ function renderCabangTable() {
     `).join('');
 }
 
-function getStokStatus(s) {
+function getstoktatus(s) {
     if (s.stok <= 0) return { label: 'Habis', cls: 'badge-red' };
     if (s.stok <= s.min) return { label: 'Stok minimum', cls: 'badge-amber' };
     return { label: 'Aman', cls: 'badge-green' };
@@ -574,24 +574,24 @@ function getStokStatus(s) {
 
 function renderStokTable() {
     const q = (document.getElementById('searchStok')?.value || '').toLowerCase();
-    const stFilter = document.getElementById('filterStokStatus')?.value || '';
+    const stFilter = document.getElementById('filterstoktatus')?.value || '';
 
-    const totalUnit = state.stoks.reduce((sum, x) => sum + x.stok, 0);
-    const minCount = state.stoks.filter(x => x.stok <= x.min).length;
+    const totalUnit = state.stok.reduce((sum, x) => sum + x.stok, 0);
+    const minCount = state.stok.filter(x => x.stok <= x.min).length;
     const waitCount = state.kirimans.filter(k => k.status === 'Menunggu konfirmasi').length;
     document.getElementById('stokKpiTotal').textContent = totalUnit;
-    document.getElementById('stokKpiTotalProd').textContent = `${state.stoks.length} produk`;
+    document.getElementById('stokKpiTotalProd').textContent = `${state.stok.length} produk`;
     document.getElementById('stokKpiMin').textContent = minCount;
     document.getElementById('stokKpiKiriman').textContent = waitCount;
 
-    const list = state.stoks.filter(s => {
-        const st = getStokStatus(s).label;
+    const list = state.stok.filter(s => {
+        const st = getstoktatus(s).label;
         return (!stFilter || st === stFilter) &&
                (s.kode.toLowerCase().includes(q) || s.nama.toLowerCase().includes(q));
     });
     document.getElementById('stokCountLabel').textContent = `${list.length} produk`;
     document.getElementById('stokTableBody').innerHTML = list.map(s => {
-        const badge = getStokStatus(s);
+        const badge = getstoktatus(s);
         return `
             <tr>
                 <td style="color:#2563EB; font-weight:600;">${s.kode}</td>
@@ -613,21 +613,21 @@ function cekStokCabang(produkId) {
     renderStokAntarcabangTable();
 }
 
-function renderStokAntarcabangSelect() {
+function renderStokAntarcabangelect() {
     const sel = document.getElementById('selectStokAntarcabangProduk');
     if (!sel) return;
     const prev = sel.value || '1';
-    sel.innerHTML = state.produks.map(p => `<option value="${p.id}">${p.kode} · ${p.nama}</option>`).join('');
+    sel.innerHTML = state.produk.map(p => `<option value="${p.id}">${p.kode} · ${p.nama}</option>`).join('');
     sel.value = prev;
 }
 
 function renderStokAntarcabangTable() {
     const prodId = Number(document.getElementById('selectStokAntarcabangProduk')?.value || 1);
-    const prod = state.produks.find(p => p.id === prodId) || state.produks[0];
-    const localStok = state.stoks.find(s => s.produkId === prodId)?.stok ?? 0;
+    const prod = state.produk.find(p => p.id === prodId) || state.produk[0];
+    const localStok = state.stok.find(s => s.produkId === prodId)?.stok ?? 0;
     document.getElementById('antarcabangProdName').textContent = prod.nama;
 
-    const rows = state.antarcabangStok[prodId] || [
+    const rows = state.antarcabangtok[prodId] || [
         { id: 1, cabang: state.cabangName, stok: localStok, self: true },
         { id: 2, cabang: 'Cabang Palembang', stok: 5 },
         { id: 3, cabang: 'Cabang Pekanbaru', stok: 4 },
@@ -687,7 +687,7 @@ function konfirmasiKiriman(noDok) {
     if (!k || k.status === 'Diterima') return;
     k.status = 'Diterima';
 
-    const st = state.stoks.find(x => x.produkId === k.produkId);
+    const st = state.stok.find(x => x.produkId === k.produkId);
     if (st) {
         st.stok += k.jumlah;
         st.updated = '20 Nov 2026';
@@ -728,20 +728,20 @@ function renderMutasiTable() {
 // =========================================================================
 // PENJUALAN & FAKTUR
 // =========================================================================
-function renderFakturSelects() {
-    const pelSel = document.getElementById('fakturPelangganSelect');
+function renderfakturelects() {
+    const pelSel = document.getElementById('fakturpelangganelect');
     if (pelSel) {
         const cur = pelSel.value;
         pelSel.innerHTML = `<option value="">Pilih Pelanggan</option>` +
-            state.pelanggans.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
+            state.pelanggan.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
         if (cur) pelSel.value = cur;
     }
 
-    const prodSel = document.getElementById('fakturAddProdukSelect');
+    const prodSel = document.getElementById('fakturAddprodukelect');
     if (prodSel) {
         prodSel.innerHTML = `<option value="">+ Tambah produk...</option>` +
-            state.produks.map(p => {
-                const s = state.stoks.find(x => x.produkId === p.id)?.stok ?? 0;
+            state.produk.map(p => {
+                const s = state.stok.find(x => x.produkId === p.id)?.stok ?? 0;
                 return `<option value="${p.id}">${p.kode} · ${p.nama} (Stok: ${s} · ${rp(p.harga)})</option>`;
             }).join('');
     }
@@ -750,13 +750,13 @@ function renderFakturSelects() {
 function addProdukToCart(prodIdStr) {
     if (!prodIdStr) return;
     const prodId = Number(prodIdStr);
-    const prod = state.produks.find(p => p.id === prodId);
-    const stokItem = state.stoks.find(s => s.produkId === prodId);
+    const prod = state.produk.find(p => p.id === prodId);
+    const stokItem = state.stok.find(s => s.produkId === prodId);
     const available = stokItem ? stokItem.stok : 0;
 
     if (available <= 0) {
         showToast(`409 Conflict: Stok ${prod.nama} habis (0). Cek tab Stok Cabang Lain!`);
-        document.getElementById('fakturAddProdukSelect').value = '';
+        document.getElementById('fakturAddprodukelect').value = '';
         return;
     }
 
@@ -770,7 +770,7 @@ function addProdukToCart(prodIdStr) {
     } else {
         state.cart.push({ produkId: prod.id, nama: prod.nama, stok: available, qty: 1, harga: prod.harga });
     }
-    document.getElementById('fakturAddProdukSelect').value = '';
+    document.getElementById('fakturAddprodukelect').value = '';
     renderCart();
 }
 
@@ -796,7 +796,7 @@ function applyPromoCode() {
         renderCart();
         return;
     }
-    const promo = state.promos.find(p => p.kode.toUpperCase() === code && p.status === 'Aktif');
+    const promo = state.promo.find(p => p.kode.toUpperCase() === code && p.status === 'Aktif');
     if (!promo) {
         showToast(`422: Kode promo "${code}" tidak ditemukan atau tidak aktif.`);
         return;
@@ -849,13 +849,13 @@ function renderCart() {
 function resetFakturForm() {
     state.cart = [];
     state.appliedPromo = null;
-    document.getElementById('fakturPelangganSelect').value = '';
+    document.getElementById('fakturpelangganelect').value = '';
     document.getElementById('fakturPromoInput').value = '';
     renderCart();
 }
 
 function submitFaktur() {
-    const pelId = Number(document.getElementById('fakturPelangganSelect').value);
+    const pelId = Number(document.getElementById('fakturpelangganelect').value);
     if (!pelId) {
         showToast('Pilih pelanggan terlebih dahulu sebelum membuat faktur.');
         return;
@@ -864,7 +864,7 @@ function submitFaktur() {
         showToast('Tambahkan minimal 1 produk ke keranjang faktur.');
         return;
     }
-    const pel = state.pelanggans.find(p => p.id === pelId);
+    const pel = state.pelanggan.find(p => p.id === pelId);
     const subtotal = state.cart.reduce((s, c) => s + c.harga * c.qty, 0);
     let diskon = 0;
     if (state.appliedPromo) {
@@ -873,13 +873,13 @@ function submitFaktur() {
             : Math.min(subtotal, state.appliedPromo.nilai);
     }
     const total = Math.max(0, subtotal - diskon);
-    const nextNum = 19 + state.fakturs.length - 3;
+    const nextNum = 19 + state.faktur.length - 3;
     const noFaktur = `INV-2026-00${nextNum}`;
     const noPo = `PO-2026-00${nextNum}`;
 
     // Potong stok & catat mutasi keluar otomatis (B1, B5)
     state.cart.forEach(item => {
-        const st = state.stoks.find(s => s.produkId === item.produkId);
+        const st = state.stok.find(s => s.produkId === item.produkId);
         if (st) { st.stok = Math.max(0, st.stok - item.qty); st.updated = '20 Nov 2026'; }
         state.mutasis.unshift({
             waktu: '20 Nov 2026 ' + new Date().toTimeString().slice(0, 5),
@@ -891,7 +891,7 @@ function submitFaktur() {
         });
     });
 
-    state.fakturs.unshift({
+    state.faktur.unshift({
         no: noFaktur,
         cabang: state.cabangName,
         pelanggan: pel.nama,
@@ -916,8 +916,8 @@ function submitFaktur() {
 
 function renderFakturTable() {
     const q = (document.getElementById('searchFaktur')?.value || '').toLowerCase();
-    const st = document.getElementById('filterFakturStatus')?.value || '';
-    const list = state.fakturs.filter(f =>
+    const st = document.getElementById('filterfakturtatus')?.value || '';
+    const list = state.faktur.filter(f =>
         (!st || f.status === st) &&
         (f.no.toLowerCase().includes(q) || f.pelanggan.toLowerCase().includes(q))
     );
@@ -949,11 +949,11 @@ function renderFakturTable() {
 }
 
 function openBayarModal(noFaktur) {
-    const f = state.fakturs.find(x => x.no === noFaktur);
+    const f = state.faktur.find(x => x.no === noFaktur);
     if (!f) return;
     const sisa = Math.max(0, f.total - f.dibayar);
     document.getElementById('bayarFakturNo').value = f.no;
-    document.getElementById('bayarFakturSub').textContent = `${f.no} · Cicilan diperbolehkan; otomatis membentuk Kas Masuk (B3, B9).`;
+    document.getElementById('bayarfakturub').textContent = `${f.no} · Cicilan diperbolehkan; otomatis membentuk Kas Masuk (B3, B9).`;
     document.getElementById('bayarSisaLabel').textContent = rp(sisa);
     document.getElementById('bayarPelangganLabel').textContent = f.pelanggan;
     document.getElementById('bayarNominal').value = sisa;
@@ -968,7 +968,7 @@ function submitPembayaran(e) {
     const nominal = Number(document.getElementById('bayarNominal').value);
     const bukti = document.getElementById('bayarBukti').value.trim() || 'BUKTI-SHOWROOM';
 
-    const f = state.fakturs.find(x => x.no === noFaktur);
+    const f = state.faktur.find(x => x.no === noFaktur);
     if (!f || nominal <= 0) return;
 
     f.dibayar = Math.min(f.total, f.dibayar + nominal);
@@ -992,7 +992,7 @@ function submitPembayaran(e) {
 }
 
 function openDetailFaktur(noFaktur) {
-    const f = state.fakturs.find(x => x.no === noFaktur);
+    const f = state.faktur.find(x => x.no === noFaktur);
     if (!f) return;
     document.getElementById('detailFakturTitle').textContent = `Detail ${f.no}`;
     document.getElementById('detailFakturMeta').textContent = `${f.pelanggan} · ${f.cabang} · Draf PO Pengantaran: ${f.po}`;
@@ -1034,8 +1034,8 @@ function submitPelanggan(e) {
     const nama = document.getElementById('inputPelNama').value.trim();
     const alamat = document.getElementById('inputPelAlamat').value.trim();
     const hp = document.getElementById('inputPelHp').value.trim();
-    const nextId = state.pelanggans.reduce((m, p) => Math.max(m, p.id), 0) + 1;
-    state.pelanggans.unshift({ id: nextId, nama, alamat, hp });
+    const nextId = state.pelanggan.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+    state.pelanggan.unshift({ id: nextId, nama, alamat, hp });
     document.getElementById('inputPelNama').value = '';
     document.getElementById('inputPelAlamat').value = '';
     document.getElementById('inputPelHp').value = '';
@@ -1103,7 +1103,7 @@ function renderLaporanSub() {
 
     if (sub === 'penjualan') {
         titleEl.textContent = 'Laporan Penjualan';
-        const rows = state.fakturs.filter(f => f.tanggal === '20 Nov 2026');
+        const rows = state.faktur.filter(f => f.tanggal === '20 Nov 2026');
         const tot = rows.reduce((s, r) => s + r.total, 0);
         tbl.innerHTML = `
             <thead><tr><th>No. Faktur</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr></thead>
@@ -1114,9 +1114,9 @@ function renderLaporanSub() {
         titleEl.textContent = 'Laporan Stok Barang';
         tbl.innerHTML = `
             <thead><tr><th>Produk</th><th>Saldo</th><th>Batas Minimum</th><th>Status</th></tr></thead>
-            <tbody>${state.stoks.map(s => { const b = getStokStatus(s); return `<tr><td><strong>${s.nama}</strong></td><td><strong>${s.stok}</strong></td><td style="color:#52525B;">${s.min}</td><td><span class="badge ${b.cls}">${b.label}</span></td></tr>`; }).join('')}</tbody>
+            <tbody>${state.stok.map(s => { const b = getstoktatus(s); return `<tr><td><strong>${s.nama}</strong></td><td><strong>${s.stok}</strong></td><td style="color:#52525B;">${s.min}</td><td><span class="badge ${b.cls}">${b.label}</span></td></tr>`; }).join('')}</tbody>
         `;
-        footer.innerHTML = `<span>${state.stoks.length} item produk</span><strong style="color:#18181B;">Total unit: ${state.stoks.reduce((a,b)=>a+b.stok,0)} unit</strong>`;
+        footer.innerHTML = `<span>${state.stok.length} item produk</span><strong style="color:#18181B;">Total unit: ${state.stok.reduce((a,b)=>a+b.stok,0)} unit</strong>`;
     } else if (sub === 'kas_masuk') {
         titleEl.textContent = 'Laporan Kas Masuk';
         const rows = state.kasList.filter(k => k.jenis === 'Kas masuk');
@@ -1137,8 +1137,8 @@ function renderLaporanSub() {
 }
 
 function renderKirimPusatTable() {
-    const totJual = state.fakturs.filter(f => f.tanggal === '20 Nov 2026').reduce((s, f) => s + f.total, 0);
-    const totStok = state.stoks.reduce((s, x) => s + x.stok, 0);
+    const totJual = state.faktur.filter(f => f.tanggal === '20 Nov 2026').reduce((s, f) => s + f.total, 0);
+    const totStok = state.stok.reduce((s, x) => s + x.stok, 0);
     const totMasuk = state.kasList.filter(k => k.jenis === 'Kas masuk' && k.tanggal === '20 Nov 2026').reduce((s, k) => s + k.jumlah, 0);
     const totKeluar = state.kasList.filter(k => k.jenis !== 'Kas masuk' && k.tanggal === '20 Nov 2026').reduce((s, k) => s + Math.abs(k.jumlah), 0);
 
@@ -1177,7 +1177,7 @@ function kirimEmpatLaporan() {
     }
     ['penjualan', 'stok', 'kas_masuk', 'kas_keluar'].forEach(k => state.laporanSentStatus[k] = 'Terkirim');
     state.retryQueue = [];
-    const cRow = state.pusatLaporanCabangs.find(c => c.cabang === state.cabangName);
+    const cRow = state.pusatLaporancabang.find(c => c.cabang === state.cabangName);
     if (cRow) cRow.diterima = 4;
     state.integrasiLogs.unshift({ waktu: now, endpoint: 'A1', ket: `Kirim 4 laporan harian ${state.cabangName}`, status: 200 });
     renderAll();
@@ -1225,7 +1225,7 @@ function toggleSimulasiPutus() {
     if (state.pusatOnline && state.retryQueue.length > 0) {
         ['penjualan', 'stok', 'kas_masuk', 'kas_keluar'].forEach(k => state.laporanSentStatus[k] = 'Terkirim');
         state.retryQueue = [];
-        const cRow = state.pusatLaporanCabangs.find(c => c.cabang === state.cabangName);
+        const cRow = state.pusatLaporancabang.find(c => c.cabang === state.cabangName);
         if (cRow) cRow.diterima = 4;
         state.integrasiLogs.unshift({ waktu: now, endpoint: 'A1', ket: 'Koneksi pulih · antrean retry terkirim otomatis', status: 200 });
         showToast('200 . Koneksi pulih & antrean kirim ulang terkirim otomatis.');
@@ -1258,11 +1258,11 @@ function syncFromPusat(ep) {
 function renderPantauPusat() {
     const prodSel = document.getElementById('pusatKirimProduk');
     if (prodSel && prodSel.options.length === 0) {
-        prodSel.innerHTML = state.produks.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
+        prodSel.innerHTML = state.produk.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
     }
 
     const pays = [
-        ...state.fakturs.filter(f => f.dibayar > 0).map(f => ({
+        ...state.faktur.filter(f => f.dibayar > 0).map(f => ({
             no: f.no, cabang: f.cabang, jumlah: f.dibayar,
             status: f.cekPusat === 'Sudah dicek pusat' ? 'Sudah dicek' : 'Belum dicek',
             isLocal: true
@@ -1285,7 +1285,7 @@ function renderPantauPusat() {
         </tr>
     `).join('');
 
-    document.getElementById('pusatLaporanBody').innerHTML = state.pusatLaporanCabangs.map(c => `
+    document.getElementById('pusatLaporanBody').innerHTML = state.pusatLaporancabang.map(c => `
         <tr>
             <td><strong>${c.cabang}</strong></td>
             <td style="color:#52525B;">${c.diterima} / ${c.total} laporan</td>
@@ -1296,7 +1296,7 @@ function renderPantauPusat() {
 
 function tandaiDicekPusat(noFaktur, isLocal) {
     if (isLocal) {
-        const f = state.fakturs.find(x => x.no === noFaktur);
+        const f = state.faktur.find(x => x.no === noFaktur);
         if (f) f.cekPusat = 'Sudah dicek pusat';
     } else {
         const p = state.pusatExtraPayments.find(x => x.no === noFaktur);
@@ -1311,7 +1311,7 @@ function submitPusatKirimBarang(e) {
     const cabang = document.getElementById('pusatKirimCabang').value;
     const prodId = Number(document.getElementById('pusatKirimProduk').value);
     const qty = Number(document.getElementById('pusatKirimQty').value);
-    const prod = state.produks.find(p => p.id === prodId);
+    const prod = state.produk.find(p => p.id === prodId);
     const noDok = 'KRM-' + String(264 + state.kirimans.length).padStart(4, '0');
 
     state.kirimans.unshift({
@@ -1364,15 +1364,15 @@ if (typeof window !== 'undefined') {
         renderPromoTable,
         renderPelangganTable,
         renderCabangTable,
-        getStokStatus,
+        getstoktatus,
         renderStokTable,
         cekStokCabang,
-        renderStokAntarcabangSelect,
+        renderStokAntarcabangelect,
         renderStokAntarcabangTable,
         renderKirimanTable,
         konfirmasiKiriman,
         renderMutasiTable,
-        renderFakturSelects,
+        renderfakturelects,
         addProdukToCart,
         updateCartQty,
         applyPromoCode,

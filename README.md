@@ -100,7 +100,7 @@ KEYCLOAK_CLIENT_ID=jaco-cabang-api
 CENTRAL_MOCK_URL=http://central-mock:3000
 ```
 
-Nilai password di atas merupakan contoh untuk pengembangan lokal. Gunakan kredensial yang sesuai dengan konfigurasi masing-masing lingkungan dan jangan menggunakan password contoh untuk produksi.
+Nilai password di atas merupakan contoh untuk pengembangan lokal. Gunakan kredensial yang sesuai dengan konfigurasi masing-masing lingkungan dan jangan menggunakan password contoh untuk produki.
 
 ### 3. Instalasi Dependensi PHP
 
@@ -213,7 +213,7 @@ Seluruh endpoint menggunakan prefix `/api/v1` dan format pertukaran data JSON. P
 | Pembayaran | PATCH | `/api/v1/pembayaran/{id}/verifikasi-sales` | Verifikasi pembayaran oleh Sales |
 | Penerimaan Barang | POST | `/api/v1/penerimaan-barang` | Mencatat penerimaan barang |
 | Sinkronisasi | POST | `/api/v1/sinkronisasi/produk` | Sinkronisasi data produk |
-| Sinkronisasi | POST | `/api/v1/sinkronisasi/promo` | Sinkronisasi data promosi |
+| Sinkronisasi | POST | `/api/v1/sinkronisasi/promo` | Sinkronisasi data promoi |
 
 ## Autentikasi dan Hak Akses
 

@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('pembayarans', function (Blueprint $table) {
+        Schema::create('pembayaran', function (Blueprint $table) {
             $table->increments('id_bayar');
             $table->unsignedInteger('id_faktur');
             $table->enum('metode', [
@@ -26,12 +26,12 @@ return new class extends Migration
 
             $table->foreign('id_faktur')
                 ->references('id_faktur')
-                ->on('fakturs')
+                ->on('faktur')
                 ->restrictOnDelete();
         });
 
         DB::statement("
-            ALTER TABLE pembayarans
+            ALTER TABLE pembayaran
             ADD CONSTRAINT chk_pembayaran_jumlah_positive
             CHECK (jumlah > 0)
         ");
@@ -39,6 +39,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('pembayarans');
+        Schema::dropIfExists('pembayaran');
     }
 };

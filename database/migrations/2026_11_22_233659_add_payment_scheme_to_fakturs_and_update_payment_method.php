@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('fakturs', function (Blueprint $table) {
+        Schema::table('faktur', function (Blueprint $table) {
             $table->enum('skema_pembayaran', [
                 'sekali_bayar',
                 'cicilan',
@@ -17,7 +17,7 @@ return new class extends Migration
         });
 
         DB::statement("
-            ALTER TABLE pembayarans
+            ALTER TABLE pembayaran
             MODIFY metode ENUM('tunai', 'debit', 'transfer') NOT NULL
         ");
     }
@@ -25,11 +25,11 @@ return new class extends Migration
     public function down(): void
     {
         DB::statement("
-            ALTER TABLE pembayarans
+            ALTER TABLE pembayaran
             MODIFY metode ENUM('tunai', 'debit', 'transfer', 'cicilan') NOT NULL
         ");
 
-        Schema::table('fakturs', function (Blueprint $table) {
+        Schema::table('faktur', function (Blueprint $table) {
             $table->dropColumn('skema_pembayaran');
         });
     }

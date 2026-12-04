@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('laporan_harians', function (Blueprint $table) {
+        Schema::create('laporan_harian', function (Blueprint $table) {
             $table->increments('id_laporan');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_karyawan');
@@ -24,12 +24,12 @@ return new class extends Migration
 
             $table->foreign('id_cabang')
                 ->references('id_cabang')
-                ->on('cabangs')
+                ->on('cabang')
                 ->restrictOnDelete();
 
             $table->foreign('id_karyawan')
                 ->references('id_karyawan')
-                ->on('karyawans')
+                ->on('karyawan')
                 ->restrictOnDelete();
 
             $table->unique([
@@ -42,6 +42,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('laporan_harians');
+        Schema::dropIfExists('laporan_harian');
     }
 };
