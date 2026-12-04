@@ -782,35 +782,75 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
     .kpi-grid-4 { grid-template-columns: 1fr; }
 }
 
-html, body { overflow-x: hidden; max-width: 100vw; }
-.main-col { width: calc(100% - 236px); max-width: calc(100% - 236px); overflow-x: hidden; }
-@media (max-width: 768px) { .main-col { width: 100%; max-width: 100%; } }
+/* === FINAL LAYOUT OVERRIDE (2-Column Grid, Header Pakem 56px, Single Scrollbar) === */
+html, body {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+body { display: block !important; }
+.login-shell { overflow-y: auto !important; }
 
-
-/* Penuhkan area utama tepat di sebelah kanan sidebar (236px) */
 .app-shell {
-    display: block !important;
-    width: 100% !important;
+    position: fixed !important;
+    inset: 0 !important;
+    display: grid !important;
+    grid-template-columns: 236px 1fr !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+aside.sidebar, .sidebar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 236px !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    grid-column: 1 !important;
 }
 .main-col {
-    margin-left: 236px !important;
-    width: calc(100% - 236px) !important;
-    max-width: none !important;
+    position: relative !important;
+    grid-column: 2 !important;
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
 }
-.content-wrap {
+header.topbar, .topbar {
+    position: relative !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding: 0 28px !important;
+    margin: 0 !important;
+    background: #F8F9FA !important;
+    border-bottom: 1px solid #E4E4E7 !important;
+    z-index: 20 !important;
+}
+main.content-wrap, .content-wrap {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 24px 28px 36px !important;
+    margin: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
-    margin: 0 !important;
-    padding: 24px 28px 36px !important;
 }
-@media (max-width: 768px) {
-    .main-col {
-        margin-left: 0 !important;
-        width: 100% !important;
-    }
-}
+section[id^="page-"] { padding-top: 0 !important; margin-top: 0 !important; }
 
-/* Perbaikan jarak antar elemen & tabel agar tidak terlalu rapat */
+/* Proporsi Spasi & Grid Konten */
 .page-h1 { margin-bottom: 6px !important; }
 .page-sub { margin-bottom: 18px !important; line-height: 1.5 !important; }
 .kpi-grid-4, .kpi-grid-3 { gap: 18px !important; margin-bottom: 22px !important; }
@@ -822,3 +862,11 @@ table.jaco-table tbody td { padding: 14px 20px !important; line-height: 1.5 !imp
 .tab-bar { gap: 28px !important; margin: 20px 0 22px !important; border-bottom: 1px solid #E4E4E7; }
 .toolbar { gap: 14px !important; margin-bottom: 18px !important; }
 .dash-mid-grid, .checkout-grid, .pantau-bot-grid { gap: 18px !important; margin-top: 18px !important; }
+
+@media (max-width: 768px) {
+    .app-shell { grid-template-columns: 1fr !important; }
+    aside.sidebar, .sidebar { position: fixed !important; left: -260px !important; }
+    aside.sidebar.open, .sidebar.open { left: 0 !important; }
+    .main-col { grid-column: 1 !important; }
+    header.topbar, .topbar { padding: 0 16px !important; }
+}

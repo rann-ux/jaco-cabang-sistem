@@ -1,4 +1,4 @@
-$layoutContent = @'
+@'
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,7 +6,11 @@ $layoutContent = @'
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIMPUL — JACO Nusantara Mandiri')</title>
-    <link rel="stylesheet" href="{{ asset('css/jaco.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/jaco.css') }}?v={{ time() }}">
+    @stack('styles')
 </head>
 <body>
     <div id="toastContainer" class="toast-container"></div>
@@ -35,5 +39,11 @@ $layoutContent = @'
         @include('partials.modals')
     @endif
     <script src="{{ asset('js/jaco.js') }}"></script>
+    @stack('scripts')
 </body>
 </html>
+'@ | Set-Content "resources\views\layouts\jaco.blade.php" -NoNewline
+
+docker cp "resources\views\layouts\jaco.blade.php" jaco-laravel:/var/www/html/resources/views/layouts/jaco.blade.php
+docker cp "public\css\jaco.css" jaco-laravel:/var/www/html/public/css/jaco.css
+docker exec jaco-laravel php artisan view:clear
