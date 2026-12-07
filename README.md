@@ -1,6 +1,6 @@
-# Jaco Cabang Sistem
+# SIMPUL
 
-Jaco Cabang Sistem merupakan aplikasi berbasis API untuk mendukung pengelolaan operasional cabang, meliputi data cabang, pelanggan, produk, stok, transaksi penjualan, pembayaran, penerimaan barang, kas, dan laporan harian. Sistem dirancang untuk mendukung komunikasi antara aplikasi cabang dan sistem pusat melalui mekanisme integrasi API.
+SIMPUL merupakan aplikasi berbasis API untuk mendukung pengelolaan operasional cabang, meliputi data cabang, pelanggan, produk, stok, transaksi penjualan, pembayaran, penerimaan barang, kas, dan laporan harian. Sistem dirancang untuk mendukung komunikasi antara aplikasi cabang dan sistem pusat melalui mekanisme integrasi API.
 
 ## Teknologi yang Digunakan
 
@@ -44,13 +44,13 @@ Sebelum menjalankan proyek, pastikan perangkat telah memiliki:
 Unduh repository proyek menggunakan perintah:
 
 ```bash
-git clone https://github.com/rann-ux/jaco-cabang-sistem.git
+git clone https://github.com/rann-ux/SIMPUL-cabang-sistem.git
 ```
 
 Masuk ke direktori proyek:
 
 ```bash
-cd jaco-cabang-sistem
+cd SIMPUL-cabang-sistem
 ```
 
 ### 2. Konfigurasi Environment
@@ -72,7 +72,7 @@ Sesuaikan konfigurasi database, Keycloak, dan Central Mock pada file `.env`.
 Contoh konfigurasi:
 
 ```env
-APP_NAME="Jaco Cabang Sistem"
+APP_NAME="SIMPUL"
 APP_ENV=local
 APP_KEY=
 APP_DEBUG=true
@@ -81,8 +81,8 @@ APP_URL=http://localhost:8080
 DB_CONNECTION=mysql
 DB_HOST=db
 DB_PORT=3306
-DB_DATABASE=jaco_db
-DB_USERNAME=jaco_user
+DB_DATABASE=SIMPUL_db
+DB_USERNAME=SIMPUL_user
 DB_PASSWORD=local_app_password
 
 MYSQL_PASSWORD=local_app_password
@@ -92,10 +92,10 @@ KEYCLOAK_DB_PASSWORD=local_keycloak_password
 KEYCLOAK_ADMIN_PASSWORD=local_keycloak_admin_password
 
 KEYCLOAK_BASE_URL=http://keycloak:8080
-KEYCLOAK_REALM=jaco-cabang
-KEYCLOAK_ISSUER=http://localhost:8081/realms/jaco-cabang
-KEYCLOAK_JWKS_URI=http://keycloak:8080/realms/jaco-cabang/protocol/openid-connect/certs
-KEYCLOAK_CLIENT_ID=jaco-cabang-api
+KEYCLOAK_REALM=SIMPUL-cabang
+KEYCLOAK_ISSUER=http://localhost:8081/realms/SIMPUL-cabang
+KEYCLOAK_JWKS_URI=http://keycloak:8080/realms/SIMPUL-cabang/protocol/openid-connect/certs
+KEYCLOAK_CLIENT_ID=SIMPUL-cabang-api
 
 CENTRAL_MOCK_URL=http://central-mock:3000
 ```
@@ -314,7 +314,7 @@ docker compose down
 
 ## Repository dan Branch
 
-Repository: https://github.com/rann-ux/jaco-cabang-sistem
+Repository: https://github.com/rann-ux/SIMPUL-cabang-sistem
 
 Pengembangan proyek menggunakan branch utama dan branch pengembangan fitur untuk memisahkan pekerjaan berdasarkan kebutuhan implementasi.
 

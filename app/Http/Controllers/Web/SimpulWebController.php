@@ -9,6 +9,27 @@ use Illuminate\Support\Facades\DB;
 
 class SimpulWebController extends Controller
 {
+    private function ensureAuthenticated()
+    {
+        if (!session('simpul_logged_in')) {
+            return redirect('/login')->with('error', 'Silakan masuk terlebih dahulu untuk mengakses sistem.');
+        }
+        return null;
+    }
+
+    private function authorizeRoles(array $allowedRoles)
+    {
+        if ($redirect = $this->ensureAuthenticated()) {
+            return $redirect;
+        }
+        $currentRole = session('role_key', 'admin_cabang');
+        if (!in_array($currentRole, $allowedRoles, true)) {
+            $fallback = $currentRole === 'admin_pusat' ? '/pusat' : '/dashboard';
+            return redirect($fallback)->with('error', 'Anda tidak memiliki hak akses ke halaman tersebut.');
+        }
+        return null;
+    }
+
     private function currentCabangId(): int
     {
         return (int) session('id_cabang', Cabang::value('id_cabang') ?? 1);
@@ -23,66 +44,99 @@ class SimpulWebController extends Controller
     {
         $idCabang = $this->currentCabangId();
         $cabang = Cabang::find($idCabang);
+        $allCabang = Cabang::orderBy('id_cabang')->get();
 
         return [
             'activeCabang' => $cabang,
-            'userName' => session('user_name', 'Jeca Admin'),
+            'allCabang' => $allCabang,
+            'roleKey' => session('role_key', 'admin_cabang'),
+            'userName' => session('user_name', 'Admin Cabang'),
             'userRole' => session('user_role', 'Admin Cabang'),
-            'userInitials' => session('user_initials', 'JA'),
+            'userInitials' => session('user_initials', 'AC'),
         ];
     }
 
     // --- AUTH ---
     public function showLogin()
     {
+        if (session('simpul_logged_in')) {
+            return redirect(session('role_key') === 'admin_pusat' ? '/pusat' : '/dashboard');
+        }
         return view('pages.login');
     }
 
     public function login(Request $request)
     {
-        $username = strtolower(trim($request->input('username', 'admin.cabang')));
-        $cabang = Cabang::first();
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ], [
+            'username.required' => 'Nama pengguna wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
+
+        $username = strtolower(trim($request->input('username')));
+        $password = $request->input('password');
+
+        $accounts = [
+            'admin.cabang' => ['role_key' => 'admin_cabang',  'role' => 'Admin Cabang',   'name' => 'Admin Cabang',   'cabang' => 'Cabang Jambi'],
+            'sales.jambi'  => ['role_key' => 'sales_cabang',  'role' => 'Sales Cabang',   'name' => 'Sari Wulandari', 'cabang' => 'Cabang Jambi'],
+            'gudang.jambi' => ['role_key' => 'gudang_cabang', 'role' => 'Petugas Gudang', 'name' => 'Joko Pratama',   'cabang' => 'Cabang Jambi'],
+            'admin.pusat'  => ['role_key' => 'admin_pusat',   'role' => 'Admin Pusat',    'name' => 'Admin Pusat',    'cabang' => 'Cabang Jambi'],
+        ];
+
+        if ($password !== 'simpul2026' || !isset($accounts[$username])) {
+            return back()
+                ->withInput($request->only('username'))
+                ->with('error', 'Nama pengguna atau kata sandi tidak sesuai.');
+        }
+
+        $acc = $accounts[$username];
+        $cabang = Cabang::where('nama_cabang', $acc['cabang'])->first() ?? Cabang::first();
         $karyawan = Karyawan::first();
-
-        $roleLabel = match (true) {
-            str_contains($username, 'gudang') => 'Staf Gudang Cabang',
-            str_contains($username, 'sales') => 'Sales Cabang',
-            str_contains($username, 'pusat') => 'Admin Pusat',
-            default => 'Admin Cabang',
-        };
-
-        $name = match (true) {
-            str_contains($username, 'gudang') => 'Joko Pratama',
-            str_contains($username, 'sales') => 'Sari Wulandari',
-            str_contains($username, 'pusat') => 'Admin Pusat',
-            default => 'Jeca Admin',
-        };
 
         session([
             'simpul_logged_in' => true,
+            'role_key' => $acc['role_key'],
             'id_cabang' => $cabang?->id_cabang ?? 1,
             'id_karyawan' => $karyawan?->id_karyawan ?? 1,
-            'user_name' => $name,
-            'user_role' => $roleLabel,
-            'user_initials' => collect(explode(' ', $name))->map(fn($w) => strtoupper($w[0]))->take(2)->implode(''),
+            'user_name' => $acc['name'],
+            'user_role' => $acc['role'],
+            'user_initials' => collect(explode(' ', $acc['name']))->filter()->map(fn($w) => strtoupper($w[0]))->take(2)->implode(''),
         ]);
 
-        if (str_contains($username, 'pusat')) {
+        if ($acc['role_key'] === 'admin_pusat') {
             return redirect('/pusat');
         }
 
-        return redirect('/');
+        return redirect('/dashboard');
+    }
+
+    public function switchCabang(Request $request)
+    {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
+        $data = $request->validate([
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+        ]);
+
+        $cabang = Cabang::findOrFail($data['id_cabang']);
+        session(['id_cabang' => $cabang->id_cabang]);
+
+        return back()->with('sukses', 'Cabang aktif berhasil diganti ke ' . $cabang->nama_cabang . '.');
     }
 
     public function logout()
     {
-        session()->forget('simpul_logged_in');
-        return redirect('/login');
+        session()->forget(['simpul_logged_in', 'role_key', 'id_cabang', 'id_karyawan', 'user_name', 'user_role', 'user_initials']);
+        return redirect('/login')->with('sukses', 'Anda telah keluar dari sistem.');
     }
 
     // --- 1. DASHBOARD ---
     public function dashboard()
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+
         $idCabang = $this->currentCabangId();
         $today = now()->toDateString();
 
@@ -164,7 +218,14 @@ class SimpulWebController extends Controller
     // --- 2. PRODUK, PROMO & PELANGGAN ---
     public function master(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+
+        $roleKey = session('role_key', 'admin_cabang');
         $tab = $request->query('tab', 'produk');
+        if ($roleKey === 'gudang_cabang' && in_array($tab, ['pelanggan', 'cabang'], true)) {
+            $tab = 'produk';
+        }
+
         $produk = Produk::orderBy('kode_produk')->get();
         $kategoris = Produk::distinct('kategori')->pluck('kategori');
         $promo = Promo::where('status', 'aktif')->orderBy('kode_promo')->get();
@@ -183,6 +244,8 @@ class SimpulWebController extends Controller
 
     public function storePelanggan(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang'])) return $redirect;
+
         $data = $request->validate([
             'nama' => 'required|string|max:100',
             'alamat' => 'required|string',
@@ -197,7 +260,14 @@ class SimpulWebController extends Controller
     // --- 3. STOK & GUDANG ---
     public function stok(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+
+        $roleKey = session('role_key', 'admin_cabang');
         $tab = $request->query('tab', 'saldo');
+        if ($roleKey === 'sales_cabang' && in_array($tab, ['kiriman', 'mutasi'], true)) {
+            $tab = 'saldo';
+        }
+
         $idCabang = $this->currentCabangId();
         $selectedProdukId = (int) $request->query('id_produk', Produk::value('id_produk') ?? 1);
 
@@ -273,6 +343,8 @@ class SimpulWebController extends Controller
 
     public function konfirmasiTerima(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'gudang_cabang'])) return $redirect;
+
         $data = $request->validate([
             'no_dokumen_pusat' => 'required|string|max:30',
             'id_produk' => 'required|integer',
@@ -324,6 +396,8 @@ class SimpulWebController extends Controller
     // --- 4. PENJUALAN & FAKTUR ---
     public function penjualan(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang'])) return $redirect;
+
         $tab = $request->query('tab', 'buat');
         $idCabang = $this->currentCabangId();
 
@@ -346,6 +420,8 @@ class SimpulWebController extends Controller
 
     public function storeFaktur(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang'])) return $redirect;
+
         $request->validate([
             'id_pelanggan' => 'required|integer|exists:pelanggan,id_pelanggan',
             'skema_pembayaran' => 'required|in:sekali_bayar,cicilan',
@@ -439,14 +515,16 @@ class SimpulWebController extends Controller
                 return $noFaktur;
             });
 
-            return redirect('/penjualan?tab=daftar')->with('sukses', "Faktur {$noFaktur}, Detail Faktur, PO Pengantaran, dan Pemotongan Stok berhasil disimpan.");
+            return redirect('/penjualan?tab=daftar')->with('sukses', "Faktur {$noFaktur} berhasil disimpan.");
         } catch (\Throwable $e) {
-            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggan' => Pelanggan::orderBy('nama')->get(), 'stok' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promo' => Promo::where('status', 'aktif')->get(), 'faktur' => collect()]), 409);
+            return redirect('/penjualan?tab=buat')->with('error', $e->getMessage());
         }
     }
 
     public function storePembayaran(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang'])) return $redirect;
+
         $request->validate([
             'id_faktur' => 'required|integer|exists:faktur,id_faktur',
             'metode' => 'required|in:tunai,debit,transfer',
@@ -494,15 +572,17 @@ class SimpulWebController extends Controller
                 ]);
             });
 
-            return redirect('/penjualan?tab=daftar')->with('sukses', 'Pembayaran berhasil dicatat, diverifikasi sales, dan Kas Masuk otomatis bertambah.');
+            return redirect('/penjualan?tab=daftar')->with('sukses', 'Pembayaran berhasil dicatat dan Kas Masuk otomatis bertambah.');
         } catch (\Throwable $e) {
-            session()->flash('error', $e->getMessage()); return response()->view('pages.penjualan-faktur', array_merge($this->baseViewData(), ['tab' => 'buat', 'pelanggan' => Pelanggan::orderBy('nama')->get(), 'stok' => Stok::with('produk')->where('id_cabang', $this->currentCabangId())->get(), 'promo' => Promo::where('status', 'aktif')->get(), 'faktur' => collect()]), 409);
+            return redirect('/penjualan?tab=daftar')->with('error', $e->getMessage());
         }
     }
 
     // --- 5. BUKU KAS & LAPORAN ---
     public function keuangan(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         $tab = $request->query('tab', 'kas');
         $sub = $request->query('sub', 'penjualan');
         $idCabang = $this->currentCabangId();
@@ -542,6 +622,8 @@ class SimpulWebController extends Controller
 
     public function storeKas(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         $data = $request->validate([
             'jenis' => 'required|in:keluar,setoran',
             'jumlah' => 'required|numeric|min:1',
@@ -560,11 +642,13 @@ class SimpulWebController extends Controller
             'keterangan' => $data['keterangan'],
         ]);
 
-        return redirect('/keuangan?tab=kas')->with('sukses', 'Transaksi kas berhasil dicatat dan disinkronkan ke pusat (A3).');
+        return redirect('/keuangan?tab=kas')->with('sukses', 'Transaksi kas berhasil dicatat.');
     }
 
     public function kirimLaporanHarian()
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         $idCabang = $this->currentCabangId();
         $idKaryawan = $this->currentKaryawanId();
         $today = now()->toDateString();
@@ -582,18 +666,20 @@ class SimpulWebController extends Controller
             $lap->update(['status_kirim' => 'terkirim', 'tgl_kirim' => now()]);
         }
 
-        return redirect('/keuangan?tab=kirim')->with('sukses', '4/4 laporan harian berhasil disusun dan dikirim ke kantor pusat (A1).');
+        return redirect('/keuangan?tab=kirim')->with('sukses', '4/4 laporan harian berhasil disusun dan dikirim ke kantor pusat.');
     }
 
     // --- 6. INTEGRASI PUSAT ---
     public function integrasi()
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         $simulasiPutus = (bool) session('simulasi_putus', false);
         $pusatOnline = !$simulasiPutus;
 
         $logs = session('integrasi_logs', [
-            ['waktu' => now()->format('H:i'), 'endpoint' => 'A4', 'keterangan' => 'Sinkronisasi produk dari pusat', 'status' => 200],
-            ['waktu' => now()->format('H:i'), 'endpoint' => 'A5', 'keterangan' => 'Sinkronisasi promo dari pusat', 'status' => 200],
+            ['waktu' => now()->format('H:i'), 'endpoint' => 'Sinkronisasi Produk', 'keterangan' => 'Pembaruan katalog produk pusat', 'status' => 200],
+            ['waktu' => now()->format('H:i'), 'endpoint' => 'Sinkronisasi Promo', 'keterangan' => 'Pembaruan daftar promo pusat', 'status' => 200],
         ]);
 
         return view('pages.integrasi-pusat', array_merge($this->baseViewData(), compact('pusatOnline', 'simulasiPutus', 'logs')));
@@ -601,6 +687,8 @@ class SimpulWebController extends Controller
 
     public function toggleKoneksi()
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         $current = (bool) session('simulasi_putus', false);
         session(['simulasi_putus' => !$current]);
         return redirect('/integrasi');
@@ -608,15 +696,17 @@ class SimpulWebController extends Controller
 
     public function syncPusat(string $tipe)
     {
+        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+
         if (session('simulasi_putus', false)) {
             return redirect('/integrasi')->with('error', 'Simulasi koneksi terputus aktif: sinkronisasi ditunda.');
         }
 
         $logs = session('integrasi_logs', []);
         if ($tipe === 'produk') {
-            array_unshift($logs, ['waktu' => now()->format('H:i'), 'endpoint' => 'A4', 'keterangan' => 'Sinkronisasi produk dari pusat', 'status' => 200]);
+            array_unshift($logs, ['waktu' => now()->format('H:i'), 'endpoint' => 'Sinkronisasi Produk', 'keterangan' => 'Pembaruan katalog produk pusat', 'status' => 200]);
         } elseif ($tipe === 'promo') {
-            array_unshift($logs, ['waktu' => now()->format('H:i'), 'endpoint' => 'A5', 'keterangan' => 'Sinkronisasi promo dari pusat', 'status' => 200]);
+            array_unshift($logs, ['waktu' => now()->format('H:i'), 'endpoint' => 'Sinkronisasi Promo', 'keterangan' => 'Pembaruan daftar promo pusat', 'status' => 200]);
         }
 
         session(['integrasi_logs' => array_slice($logs, 0, 6)]);
@@ -626,6 +716,8 @@ class SimpulWebController extends Controller
     // --- 7. SISTEM PUSAT TIRUAN ---
     public function pusat()
     {
+        if ($redirect = $this->authorizeRoles(['admin_pusat'])) return $redirect;
+
         $pembayaran = Pembayaran::with('faktur.cabang')
             ->where('status_verifikasi_sales', true)
             ->latest('id_bayar')
@@ -659,17 +751,21 @@ class SimpulWebController extends Controller
 
     public function tandaiDicekPusat(int $idBayar)
     {
+        if ($redirect = $this->authorizeRoles(['admin_pusat'])) return $redirect;
+
         $bayar = Pembayaran::findOrFail($idBayar);
         $bayar->update([
             'status_cek_pusat' => true,
             'tgl_cek_pusat' => now(),
         ]);
 
-        return redirect('/pusat')->with('sukses', 'Status pembayaran diperbarui menjadi Sudah dicek pusat (A9).');
+        return redirect('/pusat')->with('sukses', 'Status pembayaran diperbarui menjadi Sudah dicek pusat.');
     }
 
     public function pusatKirimBarang(Request $request)
     {
+        if ($redirect = $this->authorizeRoles(['admin_pusat'])) return $redirect;
+
         $data = $request->validate([
             'id_cabang' => 'required|integer|exists:cabang,id_cabang',
             'id_produk' => 'required|integer|exists:produk,id_produk',

@@ -1,12 +1,12 @@
 -- =====================================================================
 -- Skema Basis Data Sistem Informasi Operasional Cabang
--- PT Jaco Nusantara Mandiri (multi-cabang) - Normalisasi 3NF, 17 tabel
+-- SIMsimpul(multi-cabang) - Normalisasi 3NF, 17 tabel
 -- DBMS: MySQL 8.0.16+ (CHECK constraint aktif) | Engine: InnoDB
 -- Penyusun: Rani Dwi Putri (Database Architect)
 -- =====================================================================
-CREATE DATABASE IF NOT EXISTS jaco_cabang
+CREATE DATABASE IF NOT EXISTS SIMPUL_cabang
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE jaco_cabang;
+USE SIMPUL_cabang;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS LaporanHarian, KasTransaksi, Garansi, Pengantaran, POPengantaran,

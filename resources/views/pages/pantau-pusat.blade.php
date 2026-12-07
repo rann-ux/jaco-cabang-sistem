@@ -1,4 +1,4 @@
-@extends('layouts.jaco')
+@extends('layouts.simpul')
 
 @section('content')
 <section id="page-pantau-pusat">
@@ -24,7 +24,7 @@
             <span style="font-size:12px; color:#71717A; font-weight:500;">{{ $pembayaran->count() }} pembayaran</span>
         </div>
         <div class="table-wrap">
-            <table class="jaco-table">
+            <table class="simpul-table">
                 <thead>
                     <tr>
                         <th>Faktur</th>
@@ -77,7 +77,7 @@
                 </div>
             </div>
             <div class="table-wrap">
-                <table class="jaco-table">
+                <table class="simpul-table">
                     <thead>
                         <tr>
                             <th>Cabang</th>

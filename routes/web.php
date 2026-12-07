@@ -8,6 +8,8 @@ Route::get('/login', [SimpulWebController::class, 'showLogin'])->name('login');
 Route::post('/login', [SimpulWebController::class, 'login'])->name('login.post');
 Route::post('/logout', [SimpulWebController::class, 'logout'])->name('logout');
 
+Route::post('/cabang/switch', [SimpulWebController::class, 'switchCabang'])->name('cabang.switch');
+
 // Halaman Utama & Modul Cabang
 Route::get('/', [SimpulWebController::class, 'dashboard'])->name('dashboard');
 Route::get('/dashboard', [SimpulWebController::class, 'dashboard'])->name('simpul.dashboard');

@@ -1,40 +1,40 @@
--- Data dummy tabel master (fiktif) - PT Jaco Nusantara Mandiri multi-cabang
-USE jaco_cabang;
+-- Data dummy tabel master (fiktif) - SIMsimpulmulti-cabang
+USE SIMPUL_cabang;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE Stok; TRUNCATE TABLE Pelanggan; TRUNCATE TABLE Promo; TRUNCATE TABLE Produk; TRUNCATE TABLE Cabang;
 SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO Cabang (id_cabang,nama_cabang,jenis,alamat) VALUES
-(1,'Jaco Showroom Jambi','showroom','Jl. Jend. Sudirman No. 10, Jambi'),
-(2,'Jaco Kantor Cabang Jambi','kantor','Jl. Jend. Sudirman No. 12, Jambi'),
-(3,'Jaco Gudang Jambi','gudang','Kawasan Pergudangan Jambi Blok A-1, Jambi'),
-(4,'Jaco Showroom Palembang','showroom','Jl. Jend. Sudirman No. 13, Palembang'),
-(5,'Jaco Kantor Cabang Palembang','kantor','Jl. Jend. Sudirman No. 15, Palembang'),
-(6,'Jaco Gudang Palembang','gudang','Kawasan Pergudangan Palembang Blok B-2, Palembang'),
-(7,'Jaco Showroom Padang','showroom','Jl. Permindo No. 16, Padang'),
-(8,'Jaco Kantor Cabang Padang','kantor','Jl. Permindo No. 18, Padang'),
-(9,'Jaco Gudang Padang','gudang','Kawasan Pergudangan Padang Blok C-3, Padang'),
-(10,'Jaco Showroom Pekanbaru','showroom','Jl. Tuanku Tambusai No. 19, Pekanbaru'),
-(11,'Jaco Kantor Cabang Pekanbaru','kantor','Jl. Tuanku Tambusai No. 21, Pekanbaru'),
-(12,'Jaco Gudang Pekanbaru','gudang','Kawasan Pergudangan Pekanbaru Blok D-4, Pekanbaru'),
-(13,'Jaco Showroom Medan','showroom','Jl. Gatot Subroto No. 22, Medan'),
-(14,'Jaco Kantor Cabang Medan','kantor','Jl. Gatot Subroto No. 24, Medan'),
-(15,'Jaco Gudang Medan','gudang','Kawasan Pergudangan Medan Blok E-5, Medan'),
-(16,'Jaco Showroom Bandar Lampung','showroom','Jl. Teuku Umar No. 25, Bandar Lampung'),
-(17,'Jaco Kantor Cabang Bandar Lampung','kantor','Jl. Teuku Umar No. 27, Bandar Lampung'),
-(18,'Jaco Gudang Bandar Lampung','gudang','Kawasan Pergudangan Bandar Lampung Blok F-6, Bandar Lampung'),
-(19,'Jaco Showroom Bengkulu','showroom','Jl. S. Parman No. 28, Bengkulu'),
-(20,'Jaco Kantor Cabang Bengkulu','kantor','Jl. S. Parman No. 30, Bengkulu'),
-(21,'Jaco Gudang Bengkulu','gudang','Kawasan Pergudangan Bengkulu Blok G-7, Bengkulu'),
-(22,'Jaco Showroom Batam','showroom','Jl. Raja Ali Haji No. 31, Batam'),
-(23,'Jaco Kantor Cabang Batam','kantor','Jl. Raja Ali Haji No. 33, Batam'),
-(24,'Jaco Gudang Batam','gudang','Kawasan Pergudangan Batam Blok H-8, Batam'),
-(25,'Jaco Showroom Jakarta','showroom','Jl. Fatmawati Raya No. 34, Jakarta'),
-(26,'Jaco Kantor Cabang Jakarta','kantor','Jl. Fatmawati Raya No. 36, Jakarta'),
-(27,'Jaco Gudang Jakarta','gudang','Kawasan Pergudangan Jakarta Blok I-9, Jakarta'),
-(28,'Jaco Showroom Bandung','showroom','Jl. Soekarno-Hatta No. 37, Bandung'),
-(29,'Jaco Kantor Cabang Bandung','kantor','Jl. Soekarno-Hatta No. 39, Bandung'),
-(30,'Jaco Gudang Bandung','gudang','Kawasan Pergudangan Bandung Blok J-10, Bandung');
+(1,'SIMPUL Showroom Jambi','showroom','Jl. Jend. Sudirman No. 10, Jambi'),
+(2,'SIMPUL Kantor Cabang Jambi','kantor','Jl. Jend. Sudirman No. 12, Jambi'),
+(3,'SIMPUL Gudang Jambi','gudang','Kawasan Pergudangan Jambi Blok A-1, Jambi'),
+(4,'SIMPUL Showroom Palembang','showroom','Jl. Jend. Sudirman No. 13, Palembang'),
+(5,'SIMPUL Kantor Cabang Palembang','kantor','Jl. Jend. Sudirman No. 15, Palembang'),
+(6,'SIMPUL Gudang Palembang','gudang','Kawasan Pergudangan Palembang Blok B-2, Palembang'),
+(7,'SIMPUL Showroom Padang','showroom','Jl. Permindo No. 16, Padang'),
+(8,'SIMPUL Kantor Cabang Padang','kantor','Jl. Permindo No. 18, Padang'),
+(9,'SIMPUL Gudang Padang','gudang','Kawasan Pergudangan Padang Blok C-3, Padang'),
+(10,'SIMPUL Showroom Pekanbaru','showroom','Jl. Tuanku Tambusai No. 19, Pekanbaru'),
+(11,'SIMPUL Kantor Cabang Pekanbaru','kantor','Jl. Tuanku Tambusai No. 21, Pekanbaru'),
+(12,'SIMPUL Gudang Pekanbaru','gudang','Kawasan Pergudangan Pekanbaru Blok D-4, Pekanbaru'),
+(13,'SIMPUL Showroom Medan','showroom','Jl. Gatot Subroto No. 22, Medan'),
+(14,'SIMPUL Kantor Cabang Medan','kantor','Jl. Gatot Subroto No. 24, Medan'),
+(15,'SIMPUL Gudang Medan','gudang','Kawasan Pergudangan Medan Blok E-5, Medan'),
+(16,'SIMPUL Showroom Bandar Lampung','showroom','Jl. Teuku Umar No. 25, Bandar Lampung'),
+(17,'SIMPUL Kantor Cabang Bandar Lampung','kantor','Jl. Teuku Umar No. 27, Bandar Lampung'),
+(18,'SIMPUL Gudang Bandar Lampung','gudang','Kawasan Pergudangan Bandar Lampung Blok F-6, Bandar Lampung'),
+(19,'SIMPUL Showroom Bengkulu','showroom','Jl. S. Parman No. 28, Bengkulu'),
+(20,'SIMPUL Kantor Cabang Bengkulu','kantor','Jl. S. Parman No. 30, Bengkulu'),
+(21,'SIMPUL Gudang Bengkulu','gudang','Kawasan Pergudangan Bengkulu Blok G-7, Bengkulu'),
+(22,'SIMPUL Showroom Batam','showroom','Jl. Raja Ali Haji No. 31, Batam'),
+(23,'SIMPUL Kantor Cabang Batam','kantor','Jl. Raja Ali Haji No. 33, Batam'),
+(24,'SIMPUL Gudang Batam','gudang','Kawasan Pergudangan Batam Blok H-8, Batam'),
+(25,'SIMPUL Showroom Jakarta','showroom','Jl. Fatmawati Raya No. 34, Jakarta'),
+(26,'SIMPUL Kantor Cabang Jakarta','kantor','Jl. Fatmawati Raya No. 36, Jakarta'),
+(27,'SIMPUL Gudang Jakarta','gudang','Kawasan Pergudangan Jakarta Blok I-9, Jakarta'),
+(28,'SIMPUL Showroom Bandung','showroom','Jl. Soekarno-Hatta No. 37, Bandung'),
+(29,'SIMPUL Kantor Cabang Bandung','kantor','Jl. Soekarno-Hatta No. 39, Bandung'),
+(30,'SIMPUL Gudang Bandung','gudang','Kawasan Pergudangan Bandung Blok J-10, Bandung');
 
 INSERT INTO Produk (id_produk,kode_produk,nama_produk,kategori,harga,masa_garansi) VALUES
 (1,'JC-KS-001','Kursi Pijat Elektrik 4D','Terapi',18500000.00,24),

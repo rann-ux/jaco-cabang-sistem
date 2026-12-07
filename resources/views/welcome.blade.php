@@ -1,6 +1,6 @@
-@extends('layouts.jaco')
+@extends('layouts.simpul')
 
-@section('title', 'JACO Branch Operations — Sistem Informasi Operasional Cabang')
+@section('title', 'SIMPUL — Sistem Informasi Operasional Cabang')
 
 @section('content')
     {{-- Layar 1: Login SSO --}}

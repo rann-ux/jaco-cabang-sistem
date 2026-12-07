@@ -1,27 +1,27 @@
 :root {
-    --jaco-red: #C81E1E;
-    --jaco-red-dark: #B91C1C;
-    --jaco-red-deep: #991B1B;
-    --jaco-gold: #FBBF24;
-    --jaco-bg: #F8F9FA;
-    --jaco-surface: #FFFFFF;
-    --jaco-border: #E4E4E7;
-    --jaco-border-soft: #F1F1F4;
-    --jaco-ink: #18181B;
-    --jaco-ink-2: #27272A;
-    --jaco-muted: #71717A;
-    --jaco-subtle: #A1A1AA;
-    --jaco-sidebar-top: #18181B;
-    --jaco-sidebar-bot: #111111;
-    --jaco-shadow: 0 5px 20px rgba(22, 42, 72, 0.043);
+    --simpul-red: #C81E1E;
+    --simpul-red-dark: #B91C1C;
+    --simpul-red-deep: #991B1B;
+    --simpul-gold: #FBBF24;
+    --simpul-bg: #F8F9FA;
+    --simpul-surface: #FFFFFF;
+    --simpul-border: #E4E4E7;
+    --simpul-border-soft: #F1F1F4;
+    --simpul-ink: #18181B;
+    --simpul-ink-2: #27272A;
+    --simpul-muted: #71717A;
+    --simpul-subtle: #A1A1AA;
+    --simpul-sidebar-top: #18181B;
+    --simpul-sidebar-bot: #111111;
+    --simpul-shadow: 0 5px 20px rgba(22, 42, 72, 0.043);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-    background-color: var(--jaco-bg);
-    color: var(--jaco-ink);
+    background-color: var(--simpul-bg);
+    color: var(--simpul-ink);
     font-size: 13px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
@@ -128,12 +128,12 @@ button { cursor: pointer; background: none; border: none; }
 }
 .login-box { width: 100%; max-width: 420px; }
 
-/* App Shell — JACO Crimson & Gold Sidebar (FigCraft Page 412 #685 & P13) */
+/* App Shell — SIMPUL Crimson & Gold Sidebar (FigCraft Page 412 #685 & P13) */
 .app-shell {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    background: var(--jaco-bg);
+    background: var(--simpul-bg);
 }
 .sidebar {
     width: 236px;
@@ -339,7 +339,7 @@ button { cursor: pointer; background: none; border: none; }
 .topbar {
     height: 56px;
     background: #F8F9FA;
-    border-bottom: 1px solid var(--jaco-border);
+    border-bottom: 1px solid var(--simpul-border);
     padding: 0 28px;
     display: flex;
     align-items: center;
@@ -422,9 +422,9 @@ button { cursor: pointer; background: none; border: none; }
 /* Cards & Stats */
 .card {
     background: #FFFFFF;
-    border: 1px solid var(--jaco-border);
+    border: 1px solid var(--simpul-border);
     border-radius: 11px;
-    box-shadow: var(--jaco-shadow);
+    box-shadow: var(--simpul-shadow);
 }
 .kpi-grid-4 {
     display: grid;
@@ -440,10 +440,10 @@ button { cursor: pointer; background: none; border: none; }
 }
 .kpi-card {
     background: #FFFFFF;
-    border: 1px solid var(--jaco-border);
+    border: 1px solid var(--simpul-border);
     border-radius: 10px;
     padding: 16px 18px;
-    box-shadow: var(--jaco-shadow);
+    box-shadow: var(--simpul-shadow);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -511,7 +511,7 @@ button { cursor: pointer; background: none; border: none; }
 .input, .select {
     height: 36px;
     background: #FFFFFF;
-    border: 1px solid var(--jaco-border);
+    border: 1px solid var(--simpul-border);
     border-radius: 8px;
     padding: 0 12px;
     font-size: 12.5px;
@@ -566,7 +566,7 @@ button { cursor: pointer; background: none; border: none; }
 .btn-outline {
     background: #FFFFFF;
     color: #27272A;
-    border: 1px solid var(--jaco-border);
+    border: 1px solid var(--simpul-border);
 }
 .btn-outline:hover { background: #F4F4F5; }
 .btn-ghost {
@@ -594,30 +594,30 @@ button { cursor: pointer; background: none; border: none; }
     margin-top: 2px;
 }
 .table-wrap { width: 100%; overflow-x: auto; }
-table.jaco-table {
+table.simpul-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
 }
-table.jaco-table thead th {
+table.simpul-table thead th {
     background: #F4F4F5;
     color: #71717A;
     font-size: 11.5px;
     font-weight: 500;
     padding: 11px 18px;
-    border-top: 1px solid var(--jaco-border-soft);
-    border-bottom: 1px solid var(--jaco-border-soft);
+    border-top: 1px solid var(--simpul-border-soft);
+    border-bottom: 1px solid var(--simpul-border-soft);
     white-space: nowrap;
 }
-table.jaco-table tbody td {
+table.simpul-table tbody td {
     padding: 13px 18px;
     font-size: 12.5px;
     color: #27272A;
-    border-bottom: 1px solid var(--jaco-border-soft);
+    border-bottom: 1px solid var(--simpul-border-soft);
     vertical-align: middle;
 }
-table.jaco-table tbody tr:last-child td { border-bottom: none; }
-table.jaco-table tbody tr:hover td { background: #FAFAFB; }
+table.simpul-table tbody tr:last-child td { border-bottom: none; }
+table.simpul-table tbody tr:hover td { background: #FAFAFB; }
 .card-footer {
     padding: 12px 20px;
     display: flex;
@@ -625,7 +625,7 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
     justify-content: space-between;
     font-size: 11.5px;
     color: #71717A;
-    border-top: 1px solid var(--jaco-border-soft);
+    border-top: 1px solid var(--simpul-border-soft);
 }
 
 /* Badges */
@@ -659,7 +659,7 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
     z-index: 60;
 }
 .dropdown-menu-soft {
-    border-color: var(--jaco-border);
+    border-color: var(--simpul-border);
 }
 .dropdown-item {
     width: 100%;
@@ -690,7 +690,7 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
 }
 .modal-card {
     background: #FFFFFF;
-    border: 1px solid var(--jaco-border);
+    border: 1px solid var(--simpul-border);
     border-radius: 14px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
     width: 100%;
@@ -711,7 +711,7 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
     gap: 8px;
     pointer-events: none;
 }
-.jaco-toast {
+.simpul-toast {
     background: #18181B;
     border: 1px solid #C81E1E;
     color: #FFFFFF;
@@ -773,11 +773,42 @@ table.jaco-table tbody tr:hover td { background: #FAFAFB; }
         width: 34px;
         height: 34px;
         border-radius: 8px;
-        border: 1px solid var(--jaco-border);
+        border: 1px solid var(--simpul-border);
         background: #FFFFFF;
         color: #18181B;
     }
     .topbar { padding: 0 16px; }
     .content-wrap { padding: 18px 16px 28px; }
     .kpi-grid-4 { grid-template-columns: 1fr; }
+}
+
+/* Penyempurnaan UI/UX SIMPUL */
+.kpi-val, .num-col {
+    font-variant-numeric: tabular-nums;
+}
+table.simpul-table th.num-col,
+table.simpul-table td.num-col {
+    text-align: right;
+}
+.tab-btn.active {
+    color: #B91C1C;
+    border-bottom-color: #B91C1C;
+}
+.subpill-btn.active {
+    color: #B91C1C;
+}
+.btn-primary {
+    background: #B91C1C;
+    border-color: #B91C1C;
+    color: #FFFFFF;
+}
+.btn-primary:hover {
+    background: #991B1B;
+    border-color: #991B1B;
+}
+.card {
+    margin-bottom: 18px;
+}
+.card:last-child {
+    margin-bottom: 0;
 }

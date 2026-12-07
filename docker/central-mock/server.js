@@ -9,7 +9,7 @@ app.use(express.json());
 app.get("/health", (req, res) => {
     res.status(200).json({
         success: true,
-        service: "Jaco Central Mock Service",
+        service: "SIMPUL Central Mock Service",
         message: "Central Mock Service berjalan."
     });
 });
@@ -167,13 +167,13 @@ app.get("/api/v1/stok-antarcabang", (req, res) => {
         success: true,
         message: "Stok antarcabang berhasil diambil.",
         data: [
-            { id_cabang: 3, nama_cabang: "Jaco Gudang Jambi", id_produk: idProduk, jumlah: 0 },
-            { id_cabang: 6, nama_cabang: "Jaco Gudang Palembang", id_produk: idProduk, jumlah: 15 },
-            { id_cabang: 12, nama_cabang: "Jaco Gudang Pekanbaru", id_produk: idProduk, jumlah: 21 }
+            { id_cabang: 3, nama_cabang: "SIMPUL Gudang Jambi", id_produk: idProduk, jumlah: 0 },
+            { id_cabang: 6, nama_cabang: "SIMPUL Gudang Palembang", id_produk: idProduk, jumlah: 15 },
+            { id_cabang: 12, nama_cabang: "SIMPUL Gudang Pekanbaru", id_produk: idProduk, jumlah: 21 }
         ]
     });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Jaco Central Mock Service berjalan pada port ${PORT}`);
+    console.log(`SIMPUL Central Mock Service berjalan pada port ${PORT}`);
 });

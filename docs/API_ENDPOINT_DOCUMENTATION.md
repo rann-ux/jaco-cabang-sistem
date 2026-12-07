@@ -1,8 +1,8 @@
-# Dokumentasi API Endpoint Sistem Informasi Operasional Terintegrasi Cabang PT Jaco Nusantara
+# Dokumentasi API Endpoint Sistem Informasi Operasional Terintegrasi Cabang PT SIMPUL Nusantara
 
 ## 1. Pendahuluan
 
-Dokumentasi ini menjelaskan antarmuka pemrograman aplikasi (Application Programming Interface/API) pada Sistem Informasi Operasional Terintegrasi Cabang PT Jaco Nusantara. API digunakan untuk mendukung pertukaran data dan komunikasi antarmodul dalam aplikasi cabang serta integrasi dengan sistem pusat.
+Dokumentasi ini menjelaskan antarmuka pemrograman aplikasi (Application Programming Interface/API) pada Sistem Informasi Operasional Terintegrasi Cabang PT SIMPUL Nusantara. API digunakan untuk mendukung pertukaran data dan komunikasi antarmodul dalam aplikasi cabang serta integrasi dengan sistem pusat.
 
 Dokumentasi disusun berdasarkan implementasi aktual pada repository aplikasi, meliputi daftar endpoint, metode HTTP, parameter, validasi, hak akses pengguna, serta mekanisme komunikasi dengan sistem pusat.
 

@@ -148,19 +148,18 @@
 <div id="modalBantuan" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modalBantuan')">
     <div class="modal-card">
         <div style="padding: 18px 22px; border-bottom: 1px solid #F1F1F4; display: flex; align-items: center; justify-content: space-between;">
-            <div style="font-size: 15px; font-weight: 700; color: #18181B;">Pusat Bantuan Sistem JACO</div>
+            <div style="font-size: 15px; font-weight: 700; color: #18181B;">Pusat Bantuan Sistem SIMPUL</div>
             <button type="button" onclick="closeModal('modalBantuan')" style="color: #71717A; font-size: 18px;">&times;</button>
         </div>
         <div style="padding: 20px 22px; font-size: 12.5px; color: #52525B; line-height: 1.6;">
-            <p style="margin-bottom: 10px;"><strong>Hak Akses 5 Peran (Keycloak RBAC):</strong></p>
-            <ul style="padding-left: 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px;">
-                <li><strong>Admin Cabang (<code>test.admin</code>):</strong> Kelola pelanggan, buku kas, dan kirim 4 laporan harian.</li>
-                <li><strong>Sales Cabang (<code>test.sales</code>):</strong> Buat faktur penjualan, catat pembayaran, lihat stok &amp; katalog.</li>
-                <li><strong>Petugas Gudang (<code>test.gudang</code>):</strong> Konfirmasi penerimaan barang pusat &amp; pantau mutasi stok.</li>
-                <li><strong>Manajer Cabang (<code>test.manajer</code>):</strong> Pantau dashboard, stok, kas, dan laporan cabang.</li>
-                <li><strong>Admin Pusat (<code>test.pusat</code>):</strong> Verifikasi pembayaran cabang (A9) &amp; kirim barang ke cabang (A6) di Portal Pusat.</li>
+            <p style="margin-bottom: 10px;"><strong>Hak Akses Peran Operasional SIMPUL:</strong></p>
+            <ul style="padding-left: 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 5px;">
+                <li><strong>Admin Cabang (<code>admin.cabang</code>):</strong> Kelola pelanggan, stok, penjualan, buku kas, dan kirim 4 laporan harian ke pusat.</li>
+                <li><strong>Sales Cabang (<code>sales.jambi</code>):</strong> Buat faktur penjualan, catat pembayaran pelanggan, dan cek katalog serta stok cabang.</li>
+                <li><strong>Petugas Gudang (<code>gudang.jambi</code>):</strong> Konfirmasi penerimaan barang dari pusat, cek stok antarcabang, dan pantau mutasi stok.</li>
+                <li><strong>Admin Pusat (<code>admin.pusat</code>):</strong> Verifikasi pembayaran cabang dan kirim dokumen barang ke cabang di halaman Pantau Cabang.</li>
             </ul>
-            <p>Klik ikon <strong>•••</strong> di pojok kiri bawah untuk berganti peran uji secara langsung.</p>
+            <p style="font-size:12px; color:#71717A;">Jika mengalami kendala teknis atau sinkronisasi data, hubungi Administrator Sistem SIMPUL.</p>
             <div style="display:flex; justify-content:flex-end; margin-top: 16px;">
                 <button type="button" class="btn btn-primary" onclick="closeModal('modalBantuan')">Mengerti</button>
             </div>

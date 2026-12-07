@@ -1,4 +1,4 @@
-USE jaco_cabang;
+USE SIMPUL_cabang;
 SELECT 'Cabang' AS tabel, COUNT(*) AS jumlah_baris FROM Cabang
 UNION ALL SELECT 'Produk', COUNT(*) FROM Produk
 UNION ALL SELECT 'Promo', COUNT(*) FROM Promo

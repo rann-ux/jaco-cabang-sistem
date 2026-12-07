@@ -1,7 +1,7 @@
 {
-  "name": "jaco-central-mock",
+  "name": "SIMPUL-central-mock",
   "version": "1.0.0",
-  "description": "Mock API untuk simulasi integrasi sistem pusat Jaco",
+  "description": "Mock API untuk simulasi integrasi sistem pusat SIMPUL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
