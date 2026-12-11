@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
@@ -17,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (str_contains(request()->getHost(), 'ngrok')) {
+        $host = request()->getHost();
+        if (str_contains($host, 'ngrok') || str_contains($host, 'railway.app') || app()->environment('production')) {
             URL::forceScheme('https');
         }
     }
