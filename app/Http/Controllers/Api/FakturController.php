@@ -16,21 +16,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Services\IntegrasiPusatService;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class FakturController extends Controller
 {
     public function store(Request $request, IntegrasiPusatService $integrasi)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_pelanggan' => 'required|integer|exists:pelanggans,id_pelanggan',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_pelanggan' => 'required|integer|exists:pelanggan,id_pelanggan',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'tanggal' => 'required|date',
 
             'skema_pembayaran' => 'sometimes|in:sekali_bayar,cicilan',
 
             'items' => 'required|array|min:1',
-            'items.*.id_produk' => 'required|integer|distinct|exists:produks,id_produk',
+            'items.*.id_produk' => 'required|integer|distinct|exists:produk,id_produk',
             'items.*.jumlah' => 'required|integer|min:1',
         ]);
 
@@ -44,12 +45,12 @@ class FakturController extends Controller
                 ->firstOrFail();
 
             // Pastikan karyawan berasal dari cabang yang sama
-            $karyawanSesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
+            $karyawanesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
                 ->where('id_cabang', $cabang->id_cabang)
                 ->where('status', 'aktif')
                 ->exists();
 
-            if (!$karyawanSesuai) {
+            if (!$karyawanesuai) {
                 throw ValidationException::withMessages([
                     'id_karyawan' => 'Karyawan tidak aktif atau tidak terdaftar pada cabang yang dipilih.',
                 ]);
@@ -93,10 +94,10 @@ class FakturController extends Controller
                 }
 
                 if ($stok->jumlah < $item['jumlah']) {
-                    throw ValidationException::withMessages([
-                        "items.$index.jumlah" =>
-                            'Stok tidak mencukupi. Stok tersedia: ' . $stok->jumlah,
-                    ]);
+                    throw new HttpException(
+                        409,
+                        'Stok tidak mencukupi. Stok tersedia: ' . $stok->jumlah
+                    );
                 }
 
                 $harga = (float) $produk->harga;
@@ -161,7 +162,7 @@ class FakturController extends Controller
             ]);
 
             return $faktur->load([
-                'detailFakturs.produk',
+                'detailfaktur.produk',
                 'pelanggan',
                 'cabang',
                 'karyawan',
@@ -194,5 +195,54 @@ class FakturController extends Controller
             'sinkronisasi_pusat' => $statusSinkronisasi,
             'respons_pusat' => $hasilIntegrasi,
         ], 201);
+    }
+
+    public function show(Request $request, $id)
+    {
+        $faktur = Faktur::with([
+            'detailfaktur.produk',
+            'pelanggan',
+            'cabang',
+            'karyawan',
+            'promo',
+            'poPengantaran',
+            'pembayaran',
+        ])->findOrFail($id);
+
+        // Batasi akses pengguna cabang berdasarkan identitas Keycloak.
+        $idCabang = $request->attributes->get('id_cabang');
+        $roles = (array) $request->attributes->get('keycloak_roles', []);
+
+        $branchRoles = [
+            'sales_cabang',
+            'admin_cabang',
+            'gudang_cabang',
+            'manajer_cabang',
+        ];
+
+        // Pengguna dengan role cabang wajib memiliki atribut id_cabang.
+        if (
+            count(array_intersect($branchRoles, $roles)) > 0
+            && $idCabang === null
+        ) {
+            return response()->json([
+                'message' => 'Identitas cabang pengguna tidak ditemukan.',
+            ], 403);
+        }
+
+        // Pengguna cabang hanya boleh melihat faktur dari cabangnya sendiri.
+        if (
+            $idCabang !== null
+            && (int) $faktur->id_cabang !== (int) $idCabang
+        ) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke faktur dari cabang lain.',
+            ], 403);
+        }
+        
+        return response()->json([
+            'message' => 'Detail faktur berhasil diambil.',
+            'data' => $faktur,
+        ], 200);
     }
 }

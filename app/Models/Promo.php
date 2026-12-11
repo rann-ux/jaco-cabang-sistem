@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Promo extends Model
 {
-    protected $table = 'promos';
+    protected $table = 'promo';
     protected $primaryKey = 'id_promo';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -28,7 +28,7 @@ class Promo extends Model
         'tgl_selesai' => 'date',
     ];
 
-    public function fakturs()
+    public function faktur()
     {
         return $this->hasMany(Faktur::class, 'id_promo', 'id_promo');
     }

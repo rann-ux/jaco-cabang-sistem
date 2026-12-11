@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('promos', function (Blueprint $table) {
+        Schema::create('promo', function (Blueprint $table) {
             $table->increments('id_promo');
             $table->string('kode_promo', 30)->unique();
             $table->string('deskripsi', 255);
@@ -21,19 +21,19 @@ return new class extends Migration
         });
 
         DB::statement("
-            ALTER TABLE promos
+            ALTER TABLE promo
             ADD CONSTRAINT chk_promo_nilai_positive
             CHECK (nilai > 0)
         ");
 
         DB::statement("
-            ALTER TABLE promos
+            ALTER TABLE promo
             ADD CONSTRAINT chk_promo_persen_max
             CHECK (jenis_potongan != 'persen' OR nilai <= 100)
         ");
 
         DB::statement("
-            ALTER TABLE promos
+            ALTER TABLE promo
             ADD CONSTRAINT chk_promo_tanggal
             CHECK (tgl_selesai >= tgl_mulai)
         ");
@@ -41,6 +41,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('promos');
+        Schema::dropIfExists('promo');
     }
 };

@@ -21,9 +21,9 @@ class PenerimaanBarangController extends Controller
     public function store(Request $request, IntegrasiPusatService $integrasi)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_produk' => 'required|integer|exists:produks,id_produk',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_produk' => 'required|integer|exists:produk,id_produk',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'jumlah' => 'required|integer|min:1',
             'tanggal' => 'sometimes|date',
             'no_dokumen_pusat' => 'required|string|max:30',
@@ -38,12 +38,12 @@ class PenerimaanBarangController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $karyawanSesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
+            $karyawanesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
                 ->where('id_cabang', $cabang->id_cabang)
                 ->where('status', 'aktif')
                 ->exists();
 
-            if (!$karyawanSesuai) {
+            if (!$karyawanesuai) {
                 throw ValidationException::withMessages([
                     'id_karyawan' => 'Karyawan tidak aktif atau tidak terdaftar pada cabang yang dipilih.',
                 ]);
@@ -140,5 +140,38 @@ class PenerimaanBarangController extends Controller
             'sinkronisasi_pusat' => $statusSinkronisasi,
             'respons_pusat' => $hasilIntegrasi,
         ], 201);
+    }
+
+    // A6: Ambil daftar pengiriman barang dari pusat untuk cabang terkait
+    public function pengirimanPusat(Request $request, IntegrasiPusatService $integrasi)
+    {
+        $karyawan = $request->attributes->get('karyawan');
+        $idCabang = $request->input('id_cabang') ?? $karyawan?->id_cabang;
+
+        if (!$idCabang) {
+            return response()->json([
+                'message' => 'Identitas cabang tidak ditemukan.',
+            ], 422);
+        }
+
+        // Pastikan pengguna cabang tidak mengintip jadwal kiriman cabang lain
+        if ($karyawan && (int) $karyawan->id_cabang !== (int) $idCabang) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke jadwal pengiriman cabang lain.',
+            ], 403);
+        }
+
+        try {
+            $hasil = $integrasi->ambilPengirimanPusat((int) $idCabang);
+
+            return response()->json([
+                'message' => 'Daftar pengiriman barang dari pusat berhasil diambil.',
+                'data' => $hasil['data'] ?? $hasil,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 502);
+        }
     }
 }

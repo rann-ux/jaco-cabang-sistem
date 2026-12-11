@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pembayaran extends Model
 {
-    protected $table = 'pembayarans';
+    protected $table = 'pembayaran';
     protected $primaryKey = 'id_bayar';
     public $incrementing = true;
     protected $keyType = 'int';

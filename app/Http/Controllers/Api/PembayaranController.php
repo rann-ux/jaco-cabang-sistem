@@ -73,9 +73,9 @@ class PembayaranController extends Controller
         ], 201);
     }
 
-    public function verifySales($id)
+public function verifySales($id)
     {
-        $result = DB::transaction(function () use ($id) {
+        $txResult = DB::transaction(function () use ($id) {
 
             $pembayaran = Pembayaran::where('id_bayar', $id)
                 ->lockForUpdate()
@@ -122,8 +122,8 @@ class PembayaranController extends Controller
 
             $faktur->save();
 
-            // Catat kas masuk otomatis
-            \App\Models\KasTransaksi::create([
+            // Catat kas masuk otomatis dan simpan ke variabel
+            $kasMasuk = \App\Models\KasTransaksi::create([
                 'id_cabang' => $faktur->id_cabang,
                 'id_karyawan' => $faktur->id_karyawan,
                 'id_faktur' => $faktur->id_faktur,
@@ -133,12 +133,43 @@ class PembayaranController extends Controller
                 'keterangan' => 'Pembayaran faktur ' . $faktur->no_faktur,
             ]);
 
-            return $pembayaran->load('faktur');
+            return [
+                'pembayaran' => $pembayaran->load('faktur'),
+                'kas' => $kasMasuk,
+            ];
         });
+
+        $pembayaran = $txResult['pembayaran'];
+        $kasMasuk = $txResult['kas'];
+        $sinkronisasiPusat = [
+            'status' => 'terkirim',
+            'pesan' => 'Kas masuk berhasil dikirim ke sistem pusat.',
+        ];
+
+        // Jalankan setelah transaksi lokal selesai; tangkap exception agar transaksi lokal tetap sukses
+        try {
+            app(\App\Services\IntegrasiPusatService::class)->kirimKas([
+                'id_kas' => $kasMasuk->id_kas,
+                'id_cabang' => $kasMasuk->id_cabang,
+                'id_karyawan' => $kasMasuk->id_karyawan,
+                'id_faktur' => $kasMasuk->id_faktur,
+                'jenis' => 'masuk',
+                'jumlah' => $kasMasuk->jumlah,
+                'tanggal' => (string) $kasMasuk->tanggal,
+                'keterangan' => $kasMasuk->keterangan,
+            ]);
+        } catch (\RuntimeException $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal sinkronisasi kas masuk A3 ke pusat: ' . $e->getMessage());
+            $sinkronisasiPusat = [
+                'status' => 'tertunda',
+                'pesan' => $e->getMessage(),
+            ];
+        }
 
         return response()->json([
             'message' => 'Pembayaran berhasil diverifikasi dan kas masuk telah dicatat.',
-            'data' => $result,
+            'data' => $pembayaran,
+            'sinkronisasi_pusat' => $sinkronisasiPusat,
         ]);
     }
 

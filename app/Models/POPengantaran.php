@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class POPengantaran extends Model
 {
-    protected $table = 'po_pengantarans';
+    protected $table = 'po_pengantaran';
     protected $primaryKey = 'id_po';
     public $incrementing = true;
     protected $keyType = 'int';

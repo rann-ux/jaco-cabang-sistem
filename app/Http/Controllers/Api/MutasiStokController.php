@@ -6,18 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Karyawan;
 use App\Models\MutasiStok;
 use App\Models\Stok;
+use App\Services\IntegrasiPusatService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class MutasiStokController extends Controller
 {
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_cabang' => 'required|integer|exists:cabangs,id_cabang',
-            'id_produk' => 'required|integer|exists:produks,id_produk',
-            'id_karyawan' => 'required|integer|exists:karyawans,id_karyawan',
+            'id_cabang' => 'required|integer|exists:cabang,id_cabang',
+            'id_produk' => 'required|integer|exists:produk,id_produk',
+            'id_karyawan' => 'required|integer|exists:karyawan,id_karyawan',
             'jenis' => 'required|in:masuk,keluar',
             'jumlah' => 'required|integer|min:1',
             'tanggal' => 'sometimes|date',
@@ -28,12 +30,12 @@ class MutasiStokController extends Controller
 
         $result = DB::transaction(function () use ($validated, $tanggal) {
 
-            $karyawanSesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
+            $karyawanesuai = Karyawan::where('id_karyawan', $validated['id_karyawan'])
                 ->where('id_cabang', $validated['id_cabang'])
                 ->where('status', 'aktif')
                 ->exists();
 
-            if (!$karyawanSesuai) {
+            if (!$karyawanesuai) {
                 throw ValidationException::withMessages([
                     'id_karyawan' => 'Karyawan tidak aktif atau tidak terdaftar pada cabang yang dipilih.',
                 ]);
@@ -88,5 +90,57 @@ class MutasiStokController extends Controller
             'message' => 'Mutasi stok berhasil dicatat dan stok berhasil diperbarui.',
             'data' => $result,
         ], 201);
+    }
+
+    // B4: Cek saldo stok cabang aktual
+    public function saldo(Request $request)
+    {
+        $query = Stok::with(['produk', 'cabang']);
+
+        if ($request->filled('id_produk')) {
+            $query->where('id_produk', $request->id_produk);
+        }
+
+        if ($request->filled('id_cabang')) {
+            $query->where('id_cabang', $request->id_cabang);
+        } elseif ($request->attributes->get('karyawan')) {
+            // Jika id_cabang tidak dikirim, otomatis filter berdasarkan cabang karyawan yang login
+            $query->where('id_cabang', $request->attributes->get('karyawan')->id_cabang);
+        }
+
+        $data = $query->get()->map(function ($item) {
+            $item->peringatan_minimum = $item->jumlah <= $item->batas_minimum;
+            return $item;
+        });
+
+        if ($request->filled('id_produk') && $data->isEmpty()) {
+            return response()->json(['message' => 'Data stok produk tidak ditemukan.'], 404);
+        }
+
+        return response()->json([
+            'message' => 'Data stok berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    // A8: Cek ketersediaan stok di cabang lain via M7
+    public function antarcabang(Request $request, IntegrasiPusatService $integrasi)
+    {
+        $request->validate([
+            'id_produk' => 'required|integer|exists:produk,id_produk',
+        ]);
+
+        try {
+            $hasil = $integrasi->cekStokAntarcabang((int) $request->id_produk);
+
+            return response()->json([
+                'message' => 'Data stok antarcabang berhasil diambil.',
+                'data' => $hasil['data'] ?? $hasil,
+            ]);
+        } catch (RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 502);
+        }
     }
 }

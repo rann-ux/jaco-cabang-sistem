@@ -15,6 +15,9 @@ use App\Http\Controllers\Api\LaporanHarianController;
 Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     // M1 - Penjualan dan Faktur
+    Route::get('/faktur/{id}', [FakturController::class, 'show'])
+        ->middleware('role:sales_cabang,admin_cabang,manajer_cabang,admin_pusat');
+
     Route::post('/faktur', [FakturController::class, 'store'])
         ->middleware('role:sales_cabang');
 
@@ -34,6 +37,12 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     Route::post('/mutasi-stok', [MutasiStokController::class, 'store'])
         ->middleware('role:gudang_cabang');
+
+    Route::get('/stok', [MutasiStokController::class, 'saldo'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+    Route::get('/stok-antarcabang', [MutasiStokController::class, 'antarcabang'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
 
     // M6 - Master Data Cabang
     Route::get('/cabang', [CabangController::class, 'index'])
@@ -67,7 +76,13 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
     Route::delete('/pelanggan/{id}', [PelangganController::class, 'destroy'])
         ->middleware('role:admin_cabang');
 
-    // M7 - Sinkronisasi Master Data
+    // M6 & M7 - Master Produk, Promo & Sinkronisasi
+    Route::get('/produk', [SinkronisasiMasterDataController::class, 'indexProduk'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+    Route::get('/promo', [SinkronisasiMasterDataController::class, 'indexPromo'])
+        ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
     Route::post('/sinkronisasi/produk', [SinkronisasiMasterDataController::class, 'syncProduk'])
         ->middleware('role:admin_pusat');
 
@@ -96,4 +111,52 @@ Route::prefix('v1')->middleware('keycloak')->group(function () {
 
     Route::patch('/laporan-harian/{id}/kirim', [LaporanHarianController::class, 'kirim'])
         ->middleware('role:admin_cabang');
+
+    Route::get('/pengiriman-pusat', [PenerimaanBarangController::class, 'pengirimanPusat'])
+        ->middleware('role:gudang_cabang,admin_cabang,manajer_cabang');
+
+    // =========================================================================
+    // M7 - Integrasi Kantor Pusat (A1 - A9)
+    // =========================================================================
+    // A4 & A5: Mendukung GET maupun POST untuk tarik master produk & promo dari pusat
+    Route::match(['get', 'post'], '/sinkronisasi/tarik-produk', [SinkronisasiMasterDataController::class, 'tarikProdukDariPusat'])
+        ->middleware('role:admin_cabang,admin_pusat');
+
+    Route::match(['get', 'post'], '/sinkronisasi/tarik-promo', [SinkronisasiMasterDataController::class, 'tarikPromoDariPusat'])
+        ->middleware('role:admin_cabang,admin_pusat');
+
+    // Simulasi Endpoint Sistem Pusat Tiruan (A1 - A8)
+    Route::prefix('pusat')->group(function () {
+        // A1: Kirim laporan harian ke pusat
+        Route::post('/laporan-harian', [LaporanHarianController::class, 'kirim'])
+            ->middleware('role:admin_cabang,admin_pusat');
+
+        // A2: Kirim transaksi faktur & pembayaran ke pusat
+        Route::post('/transaksi', [FakturController::class, 'store'])
+            ->middleware('role:sales_cabang,admin_cabang,admin_pusat');
+
+        // A3: Kirim data kas ke pusat
+        Route::post('/kas', [KasController::class, 'store'])
+            ->middleware('role:admin_cabang,admin_pusat');
+
+        // A4: Ambil master produk dari pusat
+        Route::get('/produk', [SinkronisasiMasterDataController::class, 'indexProduk'])
+            ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+        // A5: Ambil master promo dari pusat
+        Route::get('/promo', [SinkronisasiMasterDataController::class, 'indexPromo'])
+            ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+
+        // A6: Ambil daftar kiriman barang dari pusat
+        Route::get('/pengiriman-barang', [PenerimaanBarangController::class, 'pengirimanPusat'])
+            ->middleware('role:gudang_cabang,admin_cabang,manajer_cabang,admin_pusat');
+
+        // A7: Kirim konfirmasi penerimaan barang ke pusat
+        Route::post('/penerimaan', [PenerimaanBarangController::class, 'store'])
+            ->middleware('role:gudang_cabang,admin_pusat');
+
+        // A8: Cek stok antarcabang di pusat
+        Route::get('/stok-antarcabang', [MutasiStokController::class, 'antarcabang'])
+            ->middleware('role:sales_cabang,admin_cabang,gudang_cabang,manajer_cabang,admin_pusat');
+    });
 });

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Stok extends Model
 {
-    protected $table = 'stoks';
+    protected $table = 'stok';
     protected $primaryKey = 'id_stok';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -36,7 +36,7 @@ class Stok extends Model
         return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }
 
-    public function mutasiStoks()
+    public function mutasistok()
     {
         return $this->hasMany(MutasiStok::class, 'id_stok', 'id_stok');
     }

@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('fakturs', function (Blueprint $table) {
+        Schema::create('faktur', function (Blueprint $table) {
             $table->increments('id_faktur');
             $table->string('no_faktur', 30)->unique();
 
@@ -24,29 +24,29 @@ return new class extends Migration
 
             $table->foreign('id_cabang')
                 ->references('id_cabang')
-                ->on('cabangs')
+                ->on('cabang')
                 ->restrictOnDelete();
 
             $table->foreign('id_pelanggan')
                 ->references('id_pelanggan')
-                ->on('pelanggans')
+                ->on('pelanggan')
                 ->restrictOnDelete();
 
             $table->foreign('id_karyawan')
                 ->references('id_karyawan')
-                ->on('karyawans')
+                ->on('karyawan')
                 ->restrictOnDelete();
 
             $table->foreign('id_promo')
                 ->references('id_promo')
-                ->on('promos')
+                ->on('promo')
                 ->restrictOnDelete();
 
             $table->index(['id_cabang', 'tanggal']);
         });
 
         DB::statement("
-            ALTER TABLE fakturs
+            ALTER TABLE faktur
             ADD CONSTRAINT chk_faktur_total
             CHECK (total >= 0)
         ");
@@ -54,6 +54,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('fakturs');
+        Schema::dropIfExists('faktur');
     }
 };

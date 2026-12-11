@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('stoks', function (Blueprint $table) {
+        Schema::create('stok', function (Blueprint $table) {
             $table->increments('id_stok');
             $table->unsignedInteger('id_cabang');
             $table->unsignedInteger('id_produk');
@@ -21,25 +21,25 @@ return new class extends Migration
 
             $table->foreign('id_cabang')
                 ->references('id_cabang')
-                ->on('cabangs')
+                ->on('cabang')
                 ->restrictOnDelete();
 
             $table->foreign('id_produk')
                 ->references('id_produk')
-                ->on('produks')
+                ->on('produk')
                 ->restrictOnDelete();
 
             $table->unique(['id_cabang', 'id_produk']);
         });
 
         DB::statement("
-            ALTER TABLE stoks
+            ALTER TABLE stok
             ADD CONSTRAINT chk_stok_jumlah_nonneg
             CHECK (jumlah >= 0)
         ");
 
         DB::statement("
-            ALTER TABLE stoks
+            ALTER TABLE stok
             ADD CONSTRAINT chk_stok_minimum_nonneg
             CHECK (batas_minimum >= 0)
         ");
@@ -47,6 +47,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('stoks');
+        Schema::dropIfExists('stok');
     }
 };

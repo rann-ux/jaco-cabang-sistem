@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MutasiStok extends Model
 {
-    protected $table = 'mutasi_stoks';
+    protected $table = 'mutasi_stok';
     protected $primaryKey = 'id_mutasi';
     public $incrementing = true;
     protected $keyType = 'int';

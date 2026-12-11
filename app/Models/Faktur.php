@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Faktur extends Model
 {
-    protected $table = 'fakturs';
+    protected $table = 'faktur';
     protected $primaryKey = 'id_faktur';
     public $incrementing = true;
     protected $keyType = 'int';
@@ -49,12 +49,12 @@ class Faktur extends Model
         return $this->belongsTo(Promo::class, 'id_promo', 'id_promo');
     }
 
-    public function detailFakturs()
+    public function detailfaktur()
     {
         return $this->hasMany(DetailFaktur::class, 'id_faktur', 'id_faktur');
     }
 
-    public function pembayarans()
+    public function pembayaran()
     {
         return $this->hasMany(Pembayaran::class, 'id_faktur', 'id_faktur');
     }
@@ -67,5 +67,10 @@ class Faktur extends Model
     public function kasTransaksis()
     {
         return $this->hasMany(KasTransaksi::class, 'id_faktur', 'id_faktur');
+    }
+
+    public function details()
+    {
+        return $this->hasMany(DetailFaktur::class, 'id_faktur', 'id_faktur');
     }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DetailFaktur extends Model
 {
-    protected $table = 'detail_fakturs';
+    protected $table = 'detail_faktur';
     protected $primaryKey = 'id_detail';
     public $incrementing = true;
     protected $keyType = 'int';
