@@ -65,7 +65,7 @@ class SimpulWebController extends Controller
         return view('pages.login');
     }
 
-    public function login(Request $request)
+        public function login(Request $request)
     {
         $request->validate([
             'username' => 'required|string',
@@ -78,22 +78,51 @@ class SimpulWebController extends Controller
         $username = strtolower(trim($request->input('username')));
         $password = $request->input('password');
 
-        $accounts = [
-            'admin.cabang' => ['role_key' => 'admin_cabang',  'role' => 'Admin Cabang',   'name' => 'Admin Cabang',   'cabang' => 'Cabang Jambi'],
-            'sales.jambi'  => ['role_key' => 'sales_cabang',  'role' => 'Sales Cabang',   'name' => 'Sari Wulandari', 'cabang' => 'Cabang Jambi'],
-            'gudang.jambi' => ['role_key' => 'gudang_cabang', 'role' => 'Petugas Gudang', 'name' => 'Joko Pratama',   'cabang' => 'Cabang Jambi'],
-            'admin.pusat'  => ['role_key' => 'admin_pusat',   'role' => 'Admin Pusat',    'name' => 'Admin Pusat',    'cabang' => 'Cabang Jambi'],
-        ];
+        $acc = null;
+        if ($username === 'admin.pusat') {
+            $acc = ['role_key' => 'admin_pusat', 'role' => 'Admin Pusat', 'name' => 'Admin Pusat', 'cabang' => 'Cabang Jambi'];
+        } elseif ($username === 'admin.cabang') {
+            $acc = ['role_key' => 'admin_cabang', 'role' => 'Admin Cabang', 'name' => 'Admin Jambi', 'cabang' => 'Cabang Jambi'];
+        } elseif (str_contains($username, '.')) {
+            [$prefix, $kota] = explode('.', $username, 2);
+            $roleMap = [
+                'admin'   => ['role_key' => 'admin_cabang',   'role' => 'Admin Cabang'],
+                'sales'   => ['role_key' => 'sales_cabang',   'role' => 'Sales Cabang'],
+                'gudang'  => ['role_key' => 'gudang_cabang',  'role' => 'Petugas Gudang'],
+                'manajer' => ['role_key' => 'manajer_cabang', 'role' => 'Manajer Cabang'],
+            ];
+            $cabangMap = [
+                'jambi'     => 'Cabang Jambi',
+                'palembang' => 'Cabang Palembang',
+                'pekanbaru' => 'Cabang Pekanbaru',
+                'jakarta'   => 'Cabang Jakarta',
+                'bandung'   => 'Cabang Bandung',
+            ];
+            $namedUsers = [
+                'sales.jambi'     => 'Sari Wulandari',
+                'gudang.jambi'    => 'Joko Pratama',
+                'sales.palembang' => 'Rina Oktaviani',
+            ];
 
-        if ($password !== 'simpul2026' || !isset($accounts[$username])) {
+            if (isset($roleMap[$prefix], $cabangMap[$kota])) {
+                $r = $roleMap[$prefix];
+                $acc = [
+                    'role_key' => $r['role_key'],
+                    'role'     => $r['role'],
+                    'name'     => $namedUsers[$username] ?? (ucfirst($prefix) . ' ' . ucfirst($kota)),
+                    'cabang'   => $cabangMap[$kota],
+                ];
+            }
+        }
+
+        if ($password !== 'simpul2026' || !$acc) {
             return back()
                 ->withInput($request->only('username'))
                 ->with('error', 'Nama pengguna atau kata sandi tidak sesuai.');
         }
 
-        $acc = $accounts[$username];
         $cabang = Cabang::where('nama_cabang', $acc['cabang'])->first() ?? Cabang::first();
-        $karyawan = Karyawan::first();
+        $karyawan = Karyawan::where('id_cabang', $cabang?->id_cabang ?? 1)->first() ?? Karyawan::first();
 
         session([
             'simpul_logged_in' => true,
@@ -135,7 +164,7 @@ class SimpulWebController extends Controller
     // --- 1. DASHBOARD ---
     public function dashboard()
     {
-        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang', 'manajer_cabang'])) return $redirect;
 
         $idCabang = $this->currentCabangId();
         $today = now()->toDateString();
@@ -218,7 +247,7 @@ class SimpulWebController extends Controller
     // --- 2. PRODUK, PROMO & PELANGGAN ---
     public function master(Request $request)
     {
-        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang', 'manajer_cabang'])) return $redirect;
 
         $roleKey = session('role_key', 'admin_cabang');
         $tab = $request->query('tab', 'produk');
@@ -260,7 +289,7 @@ class SimpulWebController extends Controller
     // --- 3. STOK & GUDANG ---
     public function stok(Request $request)
     {
-        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang'])) return $redirect;
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'gudang_cabang', 'manajer_cabang'])) return $redirect;
 
         $roleKey = session('role_key', 'admin_cabang');
         $tab = $request->query('tab', 'saldo');
@@ -396,7 +425,7 @@ class SimpulWebController extends Controller
     // --- 4. PENJUALAN & FAKTUR ---
     public function penjualan(Request $request)
     {
-        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang'])) return $redirect;
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'sales_cabang', 'manajer_cabang'])) return $redirect;
 
         $tab = $request->query('tab', 'buat');
         $idCabang = $this->currentCabangId();
@@ -581,7 +610,7 @@ class SimpulWebController extends Controller
     // --- 5. BUKU KAS & LAPORAN ---
     public function keuangan(Request $request)
     {
-        if ($redirect = $this->authorizeRoles(['admin_cabang'])) return $redirect;
+        if ($redirect = $this->authorizeRoles(['admin_cabang', 'manajer_cabang'])) return $redirect;
 
         $tab = $request->query('tab', 'kas');
         $sub = $request->query('sub', 'penjualan');
@@ -791,3 +820,6 @@ class SimpulWebController extends Controller
         return redirect('/pusat')->with('sukses', "Dokumen kiriman {$noDok} ({$produk->nama_produk} x {$data['jumlah']}) dibuat untuk {$cabang->nama_cabang}.");
     }
 }
+
+
+

@@ -19,7 +19,7 @@
         <div class="card-header">
             <div>
                 <div class="card-title">Verifikasi Transaksi &amp; Pembayaran Cabang</div>
-                <div class="card-sub">Pembayaran yang diterima dari cabang (A2). Tandai dicek untuk memperbarui status di cabang (A9).</div>
+                <div class="card-sub">Pembayaran yang diterima dari cabang. Tandai dicek untuk memperbarui status di cabang.</div>
             </div>
             <span style="font-size:12px; color:#71717A; font-weight:500;">{{ $pembayaran->count() }} pembayaran</span>
         </div>
@@ -73,7 +73,7 @@
             <div class="card-header">
                 <div>
                     <div class="card-title">Laporan Harian Cabang</div>
-                    <div class="card-sub">Empat laporan diterima lewat A1.</div>
+                    <div class="card-sub">Empat laporan diterima lewat.</div>
                 </div>
             </div>
             <div class="table-wrap">
@@ -119,7 +119,7 @@
         {{-- Kartu Kanan: Kirim Barang ke Cabang --}}
         <div class="card" style="padding: 20px 22px;">
             <div class="card-title" style="margin-bottom: 4px;">Kirim Barang ke Cabang</div>
-            <div class="card-sub" style="margin-bottom: 16px;">Dikonfirmasi gudang cabang (A6 &rarr; A7).</div>
+            <div class="card-sub" style="margin-bottom: 16px;">Dikonfirmasi gudang cabang.</div>
 
             <form action="{{ url('/pusat/kirim-barang') }}" method="POST">
                 @csrf

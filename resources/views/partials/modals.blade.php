@@ -157,6 +157,7 @@
                 <li><strong>Admin Cabang (<code>admin.cabang</code>):</strong> Kelola pelanggan, stok, penjualan, buku kas, dan kirim 4 laporan harian ke pusat.</li>
                 <li><strong>Sales Cabang (<code>sales.jambi</code>):</strong> Buat faktur penjualan, catat pembayaran pelanggan, dan cek katalog serta stok cabang.</li>
                 <li><strong>Petugas Gudang (<code>gudang.jambi</code>):</strong> Konfirmasi penerimaan barang dari pusat, cek stok antarcabang, dan pantau mutasi stok.</li>
+                <li><strong>Manajer Cabang (<code>manajer.jambi</code>):</strong> Pantau kinerja operasional, stok, penjualan, arus kas, dan laporan harian cabang.</li>
                 <li><strong>Admin Pusat (<code>admin.pusat</code>):</strong> Verifikasi pembayaran cabang dan kirim dokumen barang ke cabang di halaman Pantau Cabang.</li>
             </ul>
             <p style="font-size:12px; color:#71717A;">Jika mengalami kendala teknis atau sinkronisasi data, hubungi Administrator Sistem SIMPUL.</p>
@@ -166,3 +167,4 @@
         </div>
     </div>
 </div>
+
