@@ -124,5 +124,8 @@ class DatabaseSeeder extends Seeder
                 );
             }
         }
+
+        // 7. Data demo pelanggan anonim
+        $this->call(DemoAnonimSeeder::class);
     }
 }
